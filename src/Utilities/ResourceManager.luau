@@ -1,0 +1,72 @@
+--!strict
+-- Drayce Development
+-- Lightweight resource management for Luau games.
+
+local ResourceManager = {}
+
+local function isValidAmount(amount: number): boolean
+    return type(amount) == "number"
+        and amount >= 0
+        and amount < math.huge
+        and amount % 1 == 0
+end
+
+function ResourceManager.new(initial: {[string]: number}?)
+    local resources: {[string]: number} = {}
+    local manager = {}
+
+    if initial then
+        for name, amount in pairs(initial) do
+            assert(isValidAmount(amount), "Invalid initial amount")
+            resources[name] = amount
+        end
+    end
+
+    function manager:Get(name: string): number
+        return resources[name] or 0
+    end
+
+    function manager:Add(name: string, amount: number): number
+        assert(isValidAmount(amount), "Invalid resource amount")
+
+        local total = self:Get(name) + amount
+        assert(isValidAmount(total), "Invalid resource total")
+
+        resources[name] = total
+        return total
+    end
+
+    function manager:CanAfford(cost: {[string]: number}): boolean
+        for name, amount in pairs(cost) do
+            if not isValidAmount(amount) then
+                return false
+            end
+
+            if self:Get(name) < amount then
+                return false
+            end
+        end
+
+        return true
+    end
+
+    function manager:Spend(cost: {[string]: number}): boolean
+        if not self:CanAfford(cost) then
+            return false
+        end
+
+        for name, amount in pairs(cost) do
+            resources[name] = self:Get(name) - amount
+        end
+
+        return true
+    end
+
+    function manager:GetAll(): {[string]: number}
+        return table.clone(resources)
+    end
+
+    return manager
+end
+
+return ResourceManager
