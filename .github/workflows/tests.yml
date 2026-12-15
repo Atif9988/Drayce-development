@@ -1,0 +1,29 @@
+name: Luau Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Luau
+        run: |
+          curl -fL https://github.com/luau-lang/luau/releases/download/0.744/luau-ubuntu.zip -o luau.zip
+          unzip -q luau.zip -d luau-bin
+          chmod +x luau-bin/luau
+
+      - name: Run TableUtils tests
+        run: ./luau-bin/luau tests/TableUtils.test.luau
