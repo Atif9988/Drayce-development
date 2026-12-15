@@ -1,44 +1,110 @@
 # Drayce Development
+
 [![Luau Tests](https://github.com/Atif9988/Drayce-development/actions/workflows/tests.yml/badge.svg)](https://github.com/Atif9988/Drayce-development/actions/workflows/tests.yml)
+![License](https://img.shields.io/badge/License-MIT-blue.svg)
+![Language](https://img.shields.io/badge/Language-Luau-00A2FF)
+![Status](https://img.shields.io/badge/Status-Early%20Development-orange)
 
-An independent open-source development initiative focused on Roblox, Luau, and AI-assisted software engineering.
+An independent open-source Roblox and Luau development toolkit focused on reusable game systems, reliable software architecture, and developer productivity.
 
-## About
+## Features
 
-Drayce Development aims to create reusable, reliable, and accessible tools that simplify game development and improve developer productivity.
+- Lightweight and modular architecture
+- No external runtime dependencies
+- Automated unit testing
+- Reusable game development utilities
+- MIT open-source licensing
 
-## Areas of Development
+## Available Modules
 
-- Reusable Luau modules
-- Roblox game development utilities
-- Data persistence and recovery systems
-- Automated testing and debugging tools
-- Modular game architecture
-- AI-assisted development workflows
+| Module | Description |
+| --- | --- |
+| TableUtils | Deep copying, table counting, and empty table detection |
+| Signal | Synchronous custom events and listener management |
+| RateLimiter | Token bucket request rate limiting |
+| Retry | Configurable retry and error handling |
+| DataValidator | Schema-based data validation |
+| ResourceManager | Resource balances and affordability management |
 
-## Project Roadmap
+## Installation
 
-- [ ] Reusable Luau utility library
-- [ ] Data validation and recovery tools
-- [ ] Roblox Studio testing framework
-- [ ] Resource management modules
-- [ ] Developer documentation and examples
-- [ ] AI-assisted development guidelines
+1. Download or clone this repository.
+2. Open Roblox Studio.
+3. Create a ModuleScript for each required utility.
+4. Copy the corresponding module from src/Utilities.
+5. Require the ModuleScript from your game code.
 
-## AI-Assisted Development
+## Quick Example
 
-This project aims to explore the use of OpenAI Codex for software engineering, debugging, testing, documentation, and code optimization.
+```lua
+local ResourceManager = require(script.Parent.ResourceManager)
 
-## Contributing
+local resources = ResourceManager.new({
+    Coins = 1000,
+    Wood = 200
+})
 
-Contributions, suggestions, bug reports, and constructive feedback are welcome.
+resources:Add("Coins", 500)
+
+if resources:Spend({Coins = 300, Wood = 50}) then
+    print("Purchase successful!")
+end
+
+print(resources:Get("Coins"))
+```
+
+## Testing
+
+Every module includes dedicated unit tests.
+
+GitHub Actions automatically discovers and executes
+all test files using the standalone Luau CLI.
 
 ## Project Status
 
-Early development — actively establishing the project's foundation.
+Early development.
+
+The initial six modules have been implemented and
+have passed their runtime unit tests.
+
+Further static analysis, Roblox Studio integration
+testing, and community feedback are planned.
+
+## Roadmap
+
+- [x] Reusable table utilities
+- [x] Custom event system
+- [x] Rate limiting
+- [x] Retry handling
+- [x] Data validation
+- [x] Resource management
+- [x] Automated runtime testing
+- [ ] Static type verification
+- [ ] Roblox Studio integration testing
+- [ ] Data persistence utilities
+- [ ] Expanded API documentation
+- [ ] Performance benchmarking
+- [ ] Community-driven improvements
+
+## AI-Assisted Development
+
+This project uses AI-assisted development to explore
+software architecture, implementation, testing,
+debugging, and documentation.
+
+## Contributing
+
+Bug reports, feature suggestions, improvements,
+and constructive feedback are welcome.
+
+## License
+
+Released under the MIT License.
 
 ## Maintainer
 
-**Drayce** — Independent game developer and founder of Kingdom of Kinzo.
+**Drayce (Atif Khan)**
 
-Building better tools for better games.
+Independent game developer and founder of Kingdom of Kinzo.
+
+*Building better tools for better games.*
