@@ -1,4 +1,5 @@
 # Drayce Development
+[![Luau Tests](https://github.com/Atif9988/Drayce-development/actions/workflows/tests.yml/badge.svg)](https://github.com/Atif9988/Drayce-development/actions/workflows/tests.yml)
 
 An independent open-source development initiative focused on Roblox, Luau, and AI-assisted software engineering.
 
