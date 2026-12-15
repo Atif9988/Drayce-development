@@ -25,5 +25,20 @@ jobs:
           unzip -q luau.zip -d luau-bin
           chmod +x luau-bin/luau
 
-      - name: Run TableUtils tests
-        run: ./luau-bin/luau tests/TableUtils.test.luau
+      - name: Run all Luau tests
+        shell: bash
+        run: |
+          shopt -s globstar nullglob
+          files=(tests/**/*.test.luau)
+
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No test files found."
+            exit 1
+          fi
+
+          for file in "${files[@]}"; do
+            echo "Running $file"
+            ./luau-bin/luau "$file"
+          done
+
+          echo "All test files passed!"
