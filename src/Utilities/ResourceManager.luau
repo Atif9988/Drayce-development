@@ -4,10 +4,13 @@
 
 local ResourceManager = {}
 
+-- Luau numbers use double precision; integer arithmetic is exact in this range.
+local MAX_SAFE_INTEGER = 9007199254740991
+
 local function isValidAmount(amount: number): boolean
     return type(amount) == "number"
         and amount >= 0
-        and amount < math.huge
+        and amount <= MAX_SAFE_INTEGER
         and amount % 1 == 0
 end
 
