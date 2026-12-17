@@ -4,8 +4,12 @@ This file records meaningful changes by version. Publication status and release 
 
 ## Unreleased
 
+No changes recorded.
+
+## [0.3.0]
+
 ### Added
-- Proposed Roblox package entry point, Rojo model and demo project, private Wally candidate manifest.
+- Roblox package entry point, Rojo model and demo project, private Wally candidate manifest.
 - Standalone and Roblox purchase examples, benchmark harness and packaging documentation.
 
 ### CI
@@ -49,5 +53,6 @@ This file records meaningful changes by version. Publication status and release 
 - Standalone Luau runtime tests and GitHub Actions workflow.
 - MIT license, installation instructions and contribution guidelines.
 
+[0.3.0]: https://github.com/Atif9988/Drayce-development/releases
 [0.2.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.1.0

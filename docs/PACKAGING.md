@@ -1,6 +1,6 @@
-# Installation and packaging (v0.3.0 development)
+# Installation and packaging (v0.3.0)
 
-The published GitHub release remains v0.2.0 until a new release is approved. The package entry point and build files in this branch are proposed for v0.3.0.
+Check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status and downloadable v0.3.0 release assets. The package entry point and build files are included in the v0.3.0 source. Wally is not published.
 
 ## Manual installation
 

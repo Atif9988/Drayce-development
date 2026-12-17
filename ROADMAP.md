@@ -1,6 +1,6 @@
 # Development roadmap
 
-Published baseline: [v0.2.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.2.0), commit `5f9def36a1739a63a0acf18c0d0ba0b5adf2d096`. v0.3.0 is in development, not published.
+Published baseline: [v0.2.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.2.0), commit `5f9def36a1739a63a0acf18c0d0ba0b5adf2d096`. v0.3.0 implementation is merged and approved for GitHub publication. Check [Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status.
 
 ## v0.3.0 — Developer experience and performance
 
@@ -12,7 +12,8 @@ Published baseline: [v0.2.0](https://github.com/Atif9988/Drayce-development/rele
 - [x] Standalone purchase simulation and Studio package demo passed.
 - [x] Installation and package API instructions reviewed against successful CI builds and owner-operated demo.
 - [x] Existing six runtime test suites and standalone static analysis passed (reconfirm at release head).
-- [ ] Owner approves merge and separately approves GitHub release. Wally registry publication requires separate approval.
+- [x] Owner approved merge and GitHub release separately; PR #2 merged and main CI passed (50097257520).
+- [ ] Confirm v0.3.0 GitHub release publication and attached assets. Wally publication remains separate.
 
 ## Completed v0.2.0
 

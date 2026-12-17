@@ -28,7 +28,7 @@ An independent open-source Roblox and Luau development toolkit focused on reusab
 
 ## Installation
 
-For Rojo model builds and the proposed Wally package, see [Packaging](docs/PACKAGING.md). The package is not yet published on Wally.
+For v0.3.0 Roblox builds, check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for the importable model and demo place, or build locally using [Packaging](docs/PACKAGING.md). The package is not published on Wally.
 
 ### Manual installation
 
@@ -80,7 +80,7 @@ Early development.
 The initial six modules have been implemented and
 have passed their runtime unit tests.
 
-The published v0.2.0 expanded test coverage and API documentation. The v0.3.0 development branch adds packaging and reproducible benchmarks; its generated package demo also passed an owner-operated Studio server smoke test (see [Packaging](docs/PACKAGING.md)). All six utilities passed an owner-operated Roblox Studio smoke test on December 17, 2026; see the [test record](docs/STUDIO_TESTING.md) for scope and limitations. See the roadmap for release gates.
+The published v0.2.0 expanded test coverage and API documentation. v0.3.0 adds packaging and reproducible benchmarks; its generated package demo also passed an owner-operated Studio server smoke test (see [Packaging](docs/PACKAGING.md)). All six utilities passed an owner-operated Roblox Studio smoke test on December 17, 2026; see the [test record](docs/STUDIO_TESTING.md) for scope and limitations. See the roadmap for release gates.
 
 ## Roadmap
 
