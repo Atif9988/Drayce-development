@@ -1,6 +1,6 @@
 # Persistence — experimental foundation
 
-This v0.4.0 module is an experimental foundation, verified using mock storage only. Do not replace production player data systems with it.
+The v0.4 plain-record API is an experimental foundation, verified using mock storage only. v0.5 adds a separate [session-v1 API](SESSIONS.md); do not mix formats or use the plain API on session keys. Do not replace production player data systems with it.
 
 ## Contract
 
@@ -66,7 +66,7 @@ For a future live integration milestone, verify cancellation and actual returned
 
 ## Deliberate exclusions
 
-No session locks, lease renewal, autosave, player events, purchase idempotency, shutdown flush, retries or cross-key transactions yet. The caller must serialize requests per key and coordinate lifecycle. Optimistic revision checks reject stale snapshots but do not provide exclusive ownership or resolve conflicting player sessions. Do not use for purchase receipts or production economy until those requirements are independently addressed.
+The plain-record API has no session locks, lease renewal, autosave, player events, purchase idempotency, shutdown flush, retries or cross-key transactions yet. The caller must serialize requests per key and coordinate lifecycle. Optimistic revision checks reject stale snapshots but do not provide exclusive ownership or resolve conflicting player sessions. Do not use for purchase receipts or production economy until those requirements are independently addressed.
 
 ## References
 

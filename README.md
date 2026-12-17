@@ -29,7 +29,7 @@ An independent open-source Roblox and Luau development toolkit focused on reusab
 
 ## Installation
 
-For Roblox release builds, check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for the importable model and demo place, or build locally using [Packaging](docs/PACKAGING.md). The package is not published on Wally. v0.4.0 adds an experimental persistence module. Its owner-operated Studio memory-only demo passed; live DataStore integration and production player lifecycle are not verified. See its safety boundaries before use.
+For Roblox release builds, check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for the importable model and demo place, or build locally using [Packaging](docs/PACKAGING.md). The package is not published on Wally. v0.4.0 adds an experimental persistence module. v0.5.0 development introduces experimental session fencing and an injected Roblox DataStore adapter. Its owner-operated Studio memory-only demo passed; live DataStore integration and production player lifecycle are not verified. See its safety boundaries before use.
 
 ### Manual installation
 
@@ -96,7 +96,8 @@ The published v0.2.0 expanded test coverage and API documentation. v0.3.0 adds p
 - [x] Static type verification
 - [x] Roblox Studio smoke testing
 - [x] Experimental persistence foundation (v0.4.0; mock-tested only)
-- [ ] Live DataStore integration and production player lifecycle
+- [ ] Session ownership and live DataStore integration (v0.5.0 development)
+- [ ] Production player lifecycle
 - [x] Expanded API documentation
 - [x] Reproducible benchmark harness
 - [ ] Community-driven improvements

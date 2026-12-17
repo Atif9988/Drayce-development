@@ -1,6 +1,6 @@
-# Installation and packaging (v0.4.0)
+# Installation and packaging (v0.5.0 development)
 
-Check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status and downloadable assets. v0.4.0 includes an experimental seventh module, tested with simulated storage only. Wally is not published.
+Check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status and downloadable assets. v0.5.0 adds experimental session operations to Persistence, with live service testing pending. Wally is not published.
 
 ## Manual installation
 
@@ -26,7 +26,7 @@ assert(wallet:Spend({Coins = 1}))
 
 The workflow also creates a downloadable CI artifact (on successful builds, retained for 14 days). It contains the model and isolated demo place, not a registry release.
 
-Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" and "Drayce persistence mock demo passed" in server Output. The new persistence checks use memory only. Do not sync the demo project into an existing game.
+Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" and "Drayce persistence mock demo passed" in server Output. Also expect `Drayce session mock demo passed`. These checks use memory only. Do not sync the demo project into an existing game.
 
 ### Recorded Studio verification — v0.4.0
 
@@ -44,7 +44,7 @@ Alternatively open the generated demo place and press Play; expect "Drayce packa
 
 ## Wally (not published)
 
-The proposed package coordinate is `atif9988/drayce-development@0.4.0`. Its namespace ownership and registry availability are not yet verified. The manifest deliberately has `private = true` to prevent accidental publishing. The modules have no package dependencies. Before publishing, verify namespace ownership, package archive contents, Rojo package import and owner approval. Do not instruct users to install the coordinate until publication is confirmed.
+The proposed package coordinate is `atif9988/drayce-development@0.5.0`. Its namespace ownership and registry availability are not yet verified. The manifest deliberately has `private = true` to prevent accidental publishing. The modules have no package dependencies. Before publishing, verify namespace ownership, package archive contents, Rojo package import and owner approval. Do not instruct users to install the coordinate until publication is confirmed.
 
 With Wally 0.3.2 installed, inspect a local archive without publishing:
 

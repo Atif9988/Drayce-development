@@ -4,9 +4,15 @@ This file records meaningful changes by version. Publication status and release 
 
 ## Unreleased
 
-No changes recorded.
+### Added
+- Experimental Persistence.Session with atomic leases, revision fencing, renewal, release and expiry takeover on dedicated session-v1 records.
+- Injected Standard DataStore method adapter with uncached reads, cancellation handling and metadata/user-ID preservation on existing keys.
+- Session and adapter contract regression tests plus memory-only Studio demo.
 
-## [0.4.0]
+### Safety
+- Session keys use a separate format; v0.4 plain-record methods must not be mixed with session keys. No automated lifecycle or live service test yet.
+
+## [0.4.0] - 2026-12-17
 
 ### Added
 - Experimental Persistence module with injected backend, detached snapshots, create-only initialization, revision-checked saves, explicit schema migration, and uncertain-write handling.
@@ -66,7 +72,7 @@ No changes recorded.
 - Standalone Luau runtime tests and GitHub Actions workflow.
 - MIT license, installation instructions and contribution guidelines.
 
-[0.4.0]: https://github.com/Atif9988/Drayce-development/releases
+[0.4.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.1.0
