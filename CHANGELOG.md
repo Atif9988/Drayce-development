@@ -7,6 +7,7 @@ This file records meaningful changes by version. Publication status and release 
 ### Added
 - Experimental Persistence module with injected backend, detached snapshots, create-only initialization, revision-checked saves, explicit schema migration, and uncertain-write handling.
 - Mock adapter regression tests covering stale writers, callback replay, corrupted records, invalid payloads and transport failures.
+- Memory-only Studio persistence demo, adapter example and documented safety boundaries.
 
 ### Compatibility
 - Existing six modules unchanged. The Roblox package adds one module; Wally remains private.

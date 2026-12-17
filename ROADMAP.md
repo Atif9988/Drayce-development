@@ -5,11 +5,12 @@ Published baseline: [v0.3.0](https://github.com/Atif9988/Drayce-development/rele
 ## v0.4.0 — Persistence foundation
 
 - [ ] Review persistence contracts and failure model before release.
-- [ ] Implement and test injected adapter, create-only initialization, detached snapshots, conditional revision writes and explicit schema migration.
-- [ ] Cover malformed records, stale writers, callback replay, uncertain commit, failure before commit, serialization and resource limits.
-- [ ] Add Roblox adapter example with uncached reads, isolated Studio mock demo and developer documentation.
+- [x] Injected adapter, create-only initialization, detached snapshots, revision writes and explicit migration implemented; initial CI passed (50102972718).
+- [x] Initial mock regression tests passed for corrupted records, stale writers, replay, uncertain writes, transport failures and invalid data.
+- [x] Roblox adapter example documented; isolated Studio mock demo implemented (runtime verification pending).
 - [ ] Evaluate session ownership, autosave, ordered retries and shutdown behavior separately; do not imply production-ready player lifecycle without those tests.
-- [ ] Verify all legacy tests, new static analysis, packaging and Studio runtime.
+- [x] Initial seven runtime suites, static analysis and package builds passed; reconfirm at final head.
+- [ ] Owner-operated Studio mock demo runtime; live backend integration not yet verified.
 - [ ] Owner approves merge and separately approves GitHub publication.
 
 ## Completed releases

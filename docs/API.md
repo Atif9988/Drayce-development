@@ -104,3 +104,7 @@ assert(wallet:Get("Coins") == 80)
 ```
 
 Keep balances and price definitions on the server. This utility is not a persistence or distributed transaction system. Use trusted string keys and plain tables for costs. It does not authorize purchases or prevent duplicate requests on its own.
+
+## Persistence (experimental, v0.4.0)
+
+See [design and safety boundaries](PERSISTENCE.md) for the injected adapter, status contract, revision-checked Create/Read/Save operations and explicit Migrate operation. Not production player data management; no session ownership or automatic writes.
