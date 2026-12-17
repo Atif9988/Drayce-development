@@ -26,6 +26,8 @@ This file records meaningful changes. Unreleased entries describe proposed work,
 
 - Add regression coverage for all remaining modules (clock rollback, idle cleanup, schema errors, listener mutation, retry predicates and deep table graphs).
 
+- All six Roblox Studio server smoke checks passed in the owner's test place on 2026-12-17 (see docs/STUDIO_TESTING.md).
+
 ### Documentation
 - Establish a prioritized v0.2.0 roadmap and release acceptance criteria.
 - Add API reference, local test instructions, Studio smoke procedure, security policy, code of conduct, and issue/PR templates.
