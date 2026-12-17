@@ -170,7 +170,7 @@ end
 export type Lease = {owner: string, fence: number, expiresAt: number}
 export type SessionRecord = {format: string, revision: number, schemaVersion: number, data: {[any]: any}, lease: Lease?}
 export type SessionResult = {status: string, record: SessionRecord?}
-export type Handle = {key: string, owner: string, fence: number, revision: number, schemaVersion: number}
+export type Handle = {read key: string, read owner: string, read fence: number, read revision: number, read schemaVersion: number}
 export type Clock = () -> number
 local Session = {}
 
