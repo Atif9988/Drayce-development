@@ -108,3 +108,7 @@ Keep balances and price definitions on the server. This utility is not a persist
 ## Persistence (experimental, v0.4.0)
 
 See [design and safety boundaries](PERSISTENCE.md) for the injected adapter, status contract, revision-checked Create/Read/Save operations and explicit Migrate operation. Not production player data management; no session ownership or automatic writes.
+
+## Persistence.Session (experimental, v0.5.0)
+
+See [session contracts](SESSIONS.md) for Acquire, Save, Renew, Release, Inspect, Handle and NewDataStoreAdapter. Session-v1 keys are separate from v0.4 plain keys.

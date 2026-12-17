@@ -166,4 +166,204 @@ function Persistence.Migrate(adapter: Adapter, key: string, record: Record, targ
     return write(adapter, key, old.revision, old.schemaVersion, target, data)
 end
 
+-- Separate on-disk format: never mix these keys with the v0.4 plain-record API.
+export type Lease = {owner: string, fence: number, expiresAt: number}
+export type SessionRecord = {format: string, revision: number, schemaVersion: number, data: {[any]: any}, lease: Lease?}
+export type SessionResult = {status: string, record: SessionRecord?}
+export type Handle = {read key: string, read owner: string, read fence: number, read revision: number, read schemaVersion: number}
+export type Clock = () -> number
+local Session = {}
+
+local function ownerValid(owner: any): boolean
+    return type(owner) == "string" and #owner >= 1 and #owner <= 128 and utf8.len(owner) ~= nil
+end
+
+local function decodeSession(raw: any): SessionRecord?
+    if type(raw) ~= "table" or getmetatable(raw) ~= nil or raw.format ~= "session-v1" then return nil end
+    for key in next, raw do
+        if key ~= "format" and key ~= "revision" and key ~= "schemaVersion" and key ~= "data" and key ~= "lease" then return nil end
+    end
+    local old = decode({revision = raw.revision, schemaVersion = raw.schemaVersion, data = raw.data})
+    if not old then return nil end
+    local lease: Lease? = nil
+    if raw.lease ~= nil then
+        local l = raw.lease
+        if type(l) ~= "table" or getmetatable(l) ~= nil then return nil end
+        for k in next, l do
+            if k ~= "owner" and k ~= "fence" and k ~= "expiresAt" then return nil end
+        end
+        if not ownerValid(l.owner) or not integer(l.fence, 1) or l.fence > old.revision
+            or not integer(l.expiresAt, 1) then return nil end
+        lease = {owner = l.owner, fence = l.fence, expiresAt = l.expiresAt}
+    end
+    return {format = "session-v1", revision = old.revision, schemaVersion = old.schemaVersion, data = old.data, lease = lease}
+end
+
+local function sessionResult(status: string, record: SessionRecord?): SessionResult
+    return {status = status, record = record}
+end
+
+local function sameData(a: any, b: any): boolean
+    if type(a) ~= type(b) then return false end
+    if type(a) ~= "table" then return a == b end
+    for k, v in next, a do if not sameData(v, b[k]) then return false end end
+    for k in next, b do if a[k] == nil then return false end end
+    return true
+end
+
+local function equalRecord(a: SessionRecord, b: SessionRecord): boolean
+    return a.revision == b.revision and a.schemaVersion == b.schemaVersion
+        and sameData(a.lease, b.lease) and sameData(a.data, b.data)
+end
+
+-- Only trusted adapters that fulfill the atomic callback contract are supported.
+local function sessionUpdate(adapter: Adapter, key: string, change: (any) -> (string, SessionRecord?)): SessionResult
+    local decision = "unknown"
+    local proposed: SessionRecord? = nil
+    local function transform(raw: any): any
+        local status, candidate = change(raw)
+        decision, proposed = status, candidate
+        -- Preserve a detached expected response even if the adapter mutates its output.
+        return if candidate then decodeSession(candidate) else nil
+    end
+    local ok, raw = pcall(adapter.update, key, transform)
+    if not ok then return sessionResult("unknown", nil) end
+    if raw == nil and proposed == nil and decision ~= "ok" then return sessionResult(decision, nil) end
+    local saved = decodeSession(raw)
+    if decision ~= "ok" or not proposed or not saved or not equalRecord(proposed, saved) then
+        return sessionResult("unknown", nil)
+    end
+    return sessionResult("ok", saved)
+end
+
+local function nowSeconds(clock: Clock): number
+    local now = clock()
+    assert(integer(now, 0) and now <= MAX_INT - 3600, "Invalid Unix clock")
+    return now
+end
+
+local function ttlValid(ttl: any): boolean
+    return integer(ttl, 1) and ttl <= 3600
+end
+
+function Session.Inspect(adapter: Adapter, key: string): SessionResult
+    checkAdapter(adapter)
+    if not validKey(key) then return sessionResult("invalid", nil) end
+    local ok, raw = pcall(adapter.read, key)
+    if not ok then return sessionResult("read_failed", nil) end
+    if raw == nil then return sessionResult("missing", nil) end
+    local record = decodeSession(raw)
+    return if record then sessionResult("ok", record) else sessionResult("corrupt", nil)
+end
+
+-- Caller generates a fresh unique owner ID for every acquisition attempt.
+function Session.Acquire(adapter: Adapter, key: string, owner: string, clock: Clock, ttl: number, schemaVersion: number, defaults: {[any]: any}): SessionResult
+    checkAdapter(adapter)
+    if not validKey(key) or not ownerValid(owner) or type(clock) ~= "function" or not ttlValid(ttl)
+        or not integer(schemaVersion, 1) then return sessionResult("invalid", nil) end
+    local valid, snapshot = copyData(defaults)
+    if not valid then return sessionResult("invalid", nil) end
+    return sessionUpdate(adapter, key, function(raw)
+        local now = nowSeconds(clock)
+        local old: SessionRecord? = nil
+        if raw ~= nil then
+            old = decodeSession(raw)
+            if not old then return "corrupt", nil end
+            if old.schemaVersion ~= schemaVersion then return "schema_conflict", nil end
+            if old.lease and old.lease.expiresAt > now then return "busy", nil end
+            if old.revision >= MAX_INT then return "exhausted", nil end
+        end
+        local revision = if old then old.revision + 1 else 1
+        local _, data = copyData(if old then old.data else snapshot)
+        return "ok", {format = "session-v1", revision = revision, schemaVersion = schemaVersion, data = data,
+            lease = {owner = owner, fence = revision, expiresAt = now + ttl}}
+    end)
+end
+
+-- Create a handle only from the caller's confirmed successful Acquire/Save/Renew result.
+-- This is not an authentication boundary. Never construct ownership from Inspect alone.
+function Session.Handle(key: string, record: SessionRecord): Handle?
+    local decoded = decodeSession(record)
+    if not validKey(key) or not decoded or not decoded.lease then return nil end
+    return table.freeze({key = key, owner = decoded.lease.owner, fence = decoded.lease.fence,
+        revision = decoded.revision, schemaVersion = decoded.schemaVersion})
+end
+
+local function mutateSession(adapter: Adapter, handle: Handle, clock: Clock, ttl: number, mode: string, data: any): SessionResult
+    checkAdapter(adapter)
+    if type(handle) ~= "table" or getmetatable(handle) ~= nil or not validKey(handle.key)
+        or not ownerValid(handle.owner) or not integer(handle.fence, 1) or not integer(handle.revision, 1)
+        or handle.fence > handle.revision or not integer(handle.schemaVersion, 1) or type(clock) ~= "function"
+        or (mode ~= "release" and not ttlValid(ttl)) then return sessionResult("invalid", nil) end
+    -- Capture immutable primitives before the backend can yield.
+    local key, owner, fence, revision, schema = handle.key, handle.owner, handle.fence, handle.revision, handle.schemaVersion
+    local snapshot: any = nil
+    if mode ~= "renew" then
+        local valid, detached = copyData(data)
+        if not valid then return sessionResult("invalid", nil) end
+        snapshot = detached
+    end
+    return sessionUpdate(adapter, key, function(raw)
+        local now = nowSeconds(clock)
+        if raw == nil then return "lost", nil end
+        local old = decodeSession(raw)
+        if not old then return "corrupt", nil end
+        local lease = old.lease
+        if not lease or lease.owner ~= owner or lease.fence ~= fence or lease.expiresAt <= now then return "lost", nil end
+        if old.revision ~= revision or old.schemaVersion ~= schema then return "conflict", nil end
+        if old.revision >= MAX_INT then return "exhausted", nil end
+        local _, fresh = copyData(if mode == "renew" then old.data else snapshot)
+        local nextLease: Lease? = nil
+        if mode ~= "release" then
+            nextLease = {owner = owner, fence = fence, expiresAt = math.max(lease.expiresAt, now + ttl)}
+        end
+        return "ok", {format = "session-v1", revision = revision + 1, schemaVersion = schema, data = fresh, lease = nextLease}
+    end)
+end
+
+function Session.Save(adapter: Adapter, handle: Handle, clock: Clock, ttl: number, data: {[any]: any}): SessionResult
+    return mutateSession(adapter, handle, clock, ttl, "save", data)
+end
+
+function Session.Renew(adapter: Adapter, handle: Handle, clock: Clock, ttl: number): SessionResult
+    return mutateSession(adapter, handle, clock, ttl, "renew", nil)
+end
+
+function Session.Release(adapter: Adapter, handle: Handle, clock: Clock, data: {[any]: any}): SessionResult
+    return mutateSession(adapter, handle, clock, 0, "release", data)
+end
+
+Persistence.Session = table.freeze(Session)
+
+-- Dependency-injected Roblox Standard DataStore bridge; no service acquisition,
+-- player IDs, live requests or automatic retries occur at construction.
+function Persistence.NewDataStoreAdapter(store: any, readOptions: any): Adapter
+    assert(store ~= nil and readOptions ~= nil and readOptions.UseCache == false, "Uncached DataStoreGetOptions required")
+    return {
+        read = function(key: string): any
+            assert(readOptions.UseCache == false, "Read cache must remain disabled")
+            return store:GetAsync(key, readOptions)
+        end,
+        update = function(key: string, transform: (any) -> any): any
+            local called = false
+            local cancelled = false
+            local value = store:UpdateAsync(key, function(current: any, info: any)
+                called = true
+                local candidate = transform(current)
+                cancelled = candidate == nil
+                if cancelled then return nil end
+                if info then
+                    return candidate, info:GetUserIds(), info:GetMetadata()
+                end
+                return candidate
+            end)
+            assert(called, "Backend did not invoke transform")
+            -- A successful cancellation is normalized to nil even if the backend
+            -- returns its old value; thrown service errors still propagate.
+            if cancelled then return nil end
+            return value
+        end,
+    }
+end
+
 return Persistence
