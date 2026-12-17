@@ -5,11 +5,12 @@ Published baseline: [v0.2.0](https://github.com/Atif9988/Drayce-development/rele
 ## v0.3.0 — Developer experience and performance
 
 - [x] Rojo model and isolated demo project built and hierarchy verified (CI run 50094236963).
-- [ ] Execute package demo in Roblox Studio.
-- [ ] Wally candidate manifest and safe local archive verification; validate registry scope availability and publish only with explicit owner approval.
+- [x] Owner-operated Roblox Studio package demo passed on 2026-12-17; see docs/PACKAGING.md.
+- [x] Wally candidate manifest, archive allowlist/source checks and extracted-package Rojo build passed (CI run 50094630745).
+- [ ] Separate registry milestone: verify namespace ownership, tool integrity and owner approval before Wally publication. Not required for a GitHub-only release with private manifest.
 - [x] Six benchmark workloads executed and observed baseline recorded in docs/BENCHMARKS.md.
-- [x] Standalone purchase simulation passed CI; Studio demo runtime remains pending.
-- [ ] Installation, package API and contributor instructions reviewed.
+- [x] Standalone purchase simulation and Studio package demo passed.
+- [x] Installation and package API instructions reviewed against successful CI builds and owner-operated demo.
 - [x] Existing six runtime test suites and standalone static analysis passed (reconfirm at release head).
 - [ ] Owner approves merge and separately approves GitHub release. Wally registry publication requires separate approval.
 

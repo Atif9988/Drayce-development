@@ -28,6 +28,13 @@ The workflow also creates a downloadable development artifact (on successful bui
 
 Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" in server Output. Do not sync the demo project into an existing game.
 
+### Recorded Studio verification
+
+- Date: 2026-12-17.
+- Test build: CI run [50094630745](https://github.com/Atif9988/Drayce-development/actions/runs/50094630745), artifact `drayce-v0.3.0-development`, commit `43483dbff5721da824d50ea425f4d94033090202`.
+- Evidence: owner-provided Roblox Studio server Output screenshot shows `Balance: 80`, `Balance: 70`, and `Drayce package demo passed`.
+- Result: PASS for the generated demo and its package entry point. Exact Studio build, local file hash, independent binary-model import and real multiplayer performance were not recorded.
+
 ## Wally (not published)
 
 The proposed package coordinate is `atif9988/drayce-development@0.3.0`. Its namespace ownership and registry availability are not yet verified. The manifest deliberately has `private = true` to prevent accidental publishing. The six modules have no package dependencies. Before publishing, verify namespace ownership, package archive contents, Rojo package import and owner approval. Do not instruct users to install the coordinate until publication is confirmed.
