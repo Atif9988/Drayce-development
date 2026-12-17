@@ -25,6 +25,7 @@ An independent open-source Roblox and Luau development toolkit focused on reusab
 | Retry | Configurable retry and error handling |
 | DataValidator | Schema-based data validation |
 | ResourceManager | Resource balances and affordability management |
+| Persistence | Experimental single-key revision-checked persistence foundation |
 
 ## Installation
 
@@ -60,6 +61,7 @@ print(resources:Get("Coins"))
 ## Documentation
 
 - [API reference](docs/API.md)
+- [Persistence design and safety boundaries](docs/PERSISTENCE.md)
 - [Packaging](docs/PACKAGING.md) and [benchmarks](docs/BENCHMARKS.md)
 - [Local verification](docs/TESTING.md)
 - [Roblox Studio smoke test](docs/STUDIO_TESTING.md)
@@ -77,7 +79,7 @@ all test files using the standalone Luau CLI.
 
 Early development.
 
-The initial six modules have been implemented and
+The original six modules have been implemented and
 have passed their runtime unit tests.
 
 The published v0.2.0 expanded test coverage and API documentation. v0.3.0 adds packaging and reproducible benchmarks; its generated package demo also passed an owner-operated Studio server smoke test (see [Packaging](docs/PACKAGING.md)). All six utilities passed an owner-operated Roblox Studio smoke test on December 17, 2026; see the [test record](docs/STUDIO_TESTING.md) for scope and limitations. See the roadmap for release gates.
@@ -93,7 +95,7 @@ The published v0.2.0 expanded test coverage and API documentation. v0.3.0 adds p
 - [x] Automated runtime testing
 - [x] Static type verification
 - [x] Roblox Studio smoke testing
-- [ ] Data persistence utilities
+- [ ] Experimental persistence foundation (v0.4.0 in development)
 - [x] Expanded API documentation
 - [x] Reproducible benchmark harness
 - [ ] Community-driven improvements

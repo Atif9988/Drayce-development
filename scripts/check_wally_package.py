@@ -6,7 +6,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 import tomllib
 
-MODULES = {"TableUtils", "Signal", "RateLimiter", "Retry", "DataValidator", "ResourceManager"}
+MODULES = {"TableUtils", "Signal", "RateLimiter", "Retry", "DataValidator", "ResourceManager", "Persistence"}
 EXPECTED = {"wally.toml", "default.project.json", "LICENSE", "src/Utilities/init.luau"}
 EXPECTED |= {f"src/Utilities/{module}.luau" for module in MODULES}
 
@@ -26,7 +26,7 @@ else:
         assert {entry.filename.rstrip("/") for entry in archive.infolist() if entry.is_dir()} <= {"src", "src/Utilities"}
         manifest = tomllib.loads(archive.read("wally.toml").decode())
         assert manifest["package"]["private"] is True
-        assert manifest["package"]["version"] == "0.3.0"
+        assert manifest["package"]["version"] == "0.4.0"
         assert manifest["package"]["name"] == "atif9988/drayce-development"
         assert not manifest.get("dependencies")
         project = json.loads(archive.read("default.project.json"))
@@ -39,4 +39,4 @@ else:
             target = destination / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(archive.read(path))
-    print("Wally archive verified: only manifest, project, license and seven module files")
+    print("Wally archive verified: only manifest, project, license and eight module files")

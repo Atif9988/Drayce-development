@@ -1,10 +1,10 @@
-# Installation and packaging (v0.3.0)
+# Installation and packaging (v0.4.0 development)
 
 Check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status and downloadable v0.3.0 release assets. The package entry point and build files are included in the v0.3.0 source. Wally is not published.
 
 ## Manual installation
 
-The six individual ModuleScripts remain supported. Copy them from src/Utilities; omit init.luau for a plain Folder. Do not copy the source into proprietary projects before reviewing it.
+The six original ModuleScripts remain supported; v0.4.0 adds experimental Persistence. Copy them from src/Utilities; omit init.luau for a plain Folder. Do not copy the source into proprietary projects before reviewing it.
 
 ## Rojo model build
 
@@ -37,7 +37,7 @@ Alternatively open the generated demo place and press Play; expect "Drayce packa
 
 ## Wally (not published)
 
-The proposed package coordinate is `atif9988/drayce-development@0.3.0`. Its namespace ownership and registry availability are not yet verified. The manifest deliberately has `private = true` to prevent accidental publishing. The six modules have no package dependencies. Before publishing, verify namespace ownership, package archive contents, Rojo package import and owner approval. Do not instruct users to install the coordinate until publication is confirmed.
+The proposed package coordinate is `atif9988/drayce-development@0.4.0`. Its namespace ownership and registry availability are not yet verified. The manifest deliberately has `private = true` to prevent accidental publishing. The modules have no package dependencies. Before publishing, verify namespace ownership, package archive contents, Rojo package import and owner approval. Do not instruct users to install the coordinate until publication is confirmed.
 
 With Wally 0.3.2 installed, inspect a local archive without publishing:
 
