@@ -4,9 +4,18 @@ This file records meaningful changes by version. Publication status and release 
 
 ## Unreleased
 
-No changes recorded.
+### Added
+- Experimental Persistence module with injected backend, detached snapshots, create-only initialization, revision-checked saves, explicit schema migration, and uncertain-write handling.
+- Mock adapter regression tests covering stale writers, callback replay, corrupted records, invalid payloads and transport failures.
+- Memory-only Studio persistence demo, adapter example and documented safety boundaries.
 
-## [0.3.0]
+### Verification
+- Owner-operated Studio demo passed on 2026-12-17: original package, stale write rejection, migration and simulated uncertain-write reconciliation. No live backend test or production-readiness claim.
+
+### Compatibility
+- Existing six modules unchanged. The Roblox package adds one module; Wally remains private.
+
+## [0.3.0] - 2026-12-17
 
 ### Added
 - Roblox package entry point, Rojo model and demo project, private Wally candidate manifest.
@@ -53,6 +62,6 @@ No changes recorded.
 - Standalone Luau runtime tests and GitHub Actions workflow.
 - MIT license, installation instructions and contribution guidelines.
 
-[0.3.0]: https://github.com/Atif9988/Drayce-development/releases
+[0.3.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.1.0

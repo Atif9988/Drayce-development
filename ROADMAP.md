@@ -1,26 +1,26 @@
 # Development roadmap
 
-Published baseline: [v0.2.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.2.0), commit `5f9def36a1739a63a0acf18c0d0ba0b5adf2d096`. v0.3.0 implementation is merged and approved for GitHub publication. Check [Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status.
+Published baseline: [v0.3.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0), commit `b528cfa12112d055fab0b4c033f3e6514f4d4bcf`. Both Roblox release assets verified present. v0.4.0 is in development.
 
-## v0.3.0 — Developer experience and performance
+## v0.4.0 — Persistence foundation
 
-- [x] Rojo model and isolated demo project built and hierarchy verified (CI run 50094236963).
-- [x] Owner-operated Roblox Studio package demo passed on 2026-12-17; see docs/PACKAGING.md.
-- [x] Wally candidate manifest, archive allowlist/source checks and extracted-package Rojo build passed (CI run 50094630745).
-- [ ] Separate registry milestone: verify namespace ownership, tool integrity and owner approval before Wally publication. Not required for a GitHub-only release with private manifest.
-- [x] Six benchmark workloads executed and observed baseline recorded in docs/BENCHMARKS.md.
-- [x] Standalone purchase simulation and Studio package demo passed.
-- [x] Installation and package API instructions reviewed against successful CI builds and owner-operated demo.
-- [x] Existing six runtime test suites and standalone static analysis passed (reconfirm at release head).
-- [x] Owner approved merge and GitHub release separately; PR #2 merged and main CI passed (50097257520).
-- [ ] Confirm v0.3.0 GitHub release publication and attached assets. Wally publication remains separate.
+- [x] Reviewed experimental single-key contract, callback replay, conditional writes, unknown outcomes and Roblox documentation; limitations documented in docs/PERSISTENCE.md. Live backend integration is not verified.
+- [x] Injected adapter, create-only initialization, detached snapshots, revision writes and explicit migration implemented; initial CI passed (50102972718).
+- [x] Initial mock regression tests passed for corrupted records, stale writers, replay, uncertain writes, transport failures and invalid data.
+- [x] Roblox adapter example documented; isolated Studio mock demo implemented and owner-tested.
+- [x] Scope decision: defer session ownership, autosave, ordered retries and shutdown behavior to a separately designed and tested milestone; not part of the experimental foundation.
+- [x] Initial seven runtime suites, static analysis and package builds passed; reconfirm at final head.
+- [x] Owner-operated Studio mock demo passed on 2026-12-17 (CI artifact 17139796393); live backend integration not verified.
+- [ ] Before claiming production or live DataStore support: isolated published test experience, cancellation/return verification, read/write/restart tests, multi-server conflict tests and player lifecycle safety review. Not covered by experimental release scope.
+- [ ] Owner approves merge and separately approves GitHub publication.
 
-## Completed v0.2.0
+## Completed releases
 
-Six utility reliability improvements, expanded runtime regression coverage, standalone static analysis, hardened CI, API and contribution documentation, and owner-operated Studio smoke verification. Merged and published December 17, 2026. Exact Studio build was not recorded. See the v0.2.0 changelog and release.
+- [v0.3.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0): Rojo model/demo, local private Wally package checks, benchmarks, examples, verified Studio demo; both release assets attached.
+- [v0.2.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.2.0): six utility reliability improvements, tests, CI, documentation, Studio smoke.
+- Wally remains private; namespace ownership, tool integrity and separate publication approval outstanding.
 
 ## Future candidates
 
-- Community-requested API improvements and actual Roblox profiling.
-- Persistence helpers only after a clear use case and safe API design.
-- No new modules solely to inflate activity.
+- Player session lifecycle and crash recovery only after persistence contracts are reviewed.
+- Community feedback and measured performance improvements.

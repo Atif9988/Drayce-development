@@ -6,5 +6,6 @@ return table.freeze({
     RateLimiter = require(script.RateLimiter),
     Retry = require(script.Retry),
     DataValidator = require(script.DataValidator),
+    Persistence = require(script.Persistence),
     ResourceManager = require(script.ResourceManager),
 })

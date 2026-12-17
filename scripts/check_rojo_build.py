@@ -2,7 +2,7 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-EXPECTED = {"TableUtils", "Signal", "RateLimiter", "Retry", "DataValidator", "ResourceManager"}
+EXPECTED = {"TableUtils", "Signal", "RateLimiter", "Retry", "DataValidator", "ResourceManager", "Persistence"}
 
 def name(item):
     return item.findtext("./Properties/string[@name='Name']")

@@ -32,3 +32,40 @@ local ok, result = Toolkit.Retry.Run(function() return wallet:Get("Coins") end, 
 assert(ok and result == 70)
 connection:Disconnect()
 print("Drayce package demo passed")
+
+-- Persistence smoke uses memory only: no DataStoreService or live player data.
+local Persistence = Toolkit.Persistence
+local stored: {[string]: any} = {}
+local failAfterCommit = false
+local adapter = {
+    read = function(key: string) return stored[key] end,
+    update = function(key: string, transform: (any) -> any)
+        local candidate = transform(stored[key])
+        if candidate == nil then return nil end
+        stored[key] = candidate
+        if failAfterCommit then error("simulated lost response") end
+        return candidate
+    end,
+}
+local key = "demo-player"
+local created = Persistence.Create(adapter, key, 1, {Coins = 100})
+assert(created.status == "ok" and created.record and created.record.revision == 1)
+local saved = Persistence.Save(adapter, key, 1, 1, {Coins = 80})
+assert(saved.status == "ok" and saved.record and saved.record.revision == 2)
+assert(Persistence.Save(adapter, key, 1, 1, {Coins = 0}).status == "conflict")
+print("[PASS] Persistence stale write rejected")
+local read = Persistence.Read(adapter, key)
+assert(read.record)
+local migrated = Persistence.Migrate(adapter, key, read.record, 2, {
+    [1] = function(data) data.Gems = 0; return data end,
+})
+assert(migrated.status == "ok" and migrated.record and migrated.record.schemaVersion == 2 and migrated.record.revision == 3)
+print("[PASS] Persistence migration")
+failAfterCommit = true
+assert(Persistence.Save(adapter, key, 3, 2, {Coins = 70, Gems = 0}).status == "unknown")
+failAfterCommit = false
+local recovered = Persistence.Read(adapter, key)
+assert(recovered.record and recovered.record.revision == 4 and recovered.record.data.Coins == 70)
+assert(Persistence.Save(adapter, key, 3, 2, {}).status == "conflict")
+print("[PASS] Persistence uncertain write reconciliation")
+print("Drayce persistence mock demo passed")

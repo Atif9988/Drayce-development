@@ -1,10 +1,10 @@
-# Installation and packaging (v0.3.0)
+# Installation and packaging (v0.4.0 development)
 
-Check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status and downloadable v0.3.0 release assets. The package entry point and build files are included in the v0.3.0 source. Wally is not published.
+The latest published GitHub release at the start of v0.4.0 is [v0.3.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0). v0.4.0 development artifacts include an experimental seventh module. Wally is not published.
 
 ## Manual installation
 
-The six individual ModuleScripts remain supported. Copy them from src/Utilities; omit init.luau for a plain Folder. Do not copy the source into proprietary projects before reviewing it.
+The six original ModuleScripts remain supported; v0.4.0 adds experimental Persistence. Copy them from src/Utilities; omit init.luau for a plain Folder. Do not copy the source into proprietary projects before reviewing it.
 
 ## Rojo model build
 
@@ -26,9 +26,16 @@ assert(wallet:Spend({Coins = 1}))
 
 The workflow also creates a downloadable development artifact (on successful builds, retained for 14 days). It contains the model and isolated demo place, not a registry release.
 
-Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" in server Output. Do not sync the demo project into an existing game.
+Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" and "Drayce persistence mock demo passed" in server Output. The new persistence checks use memory only. Do not sync the demo project into an existing game.
 
-### Recorded Studio verification
+### Recorded Studio verification — v0.4.0
+
+- Date: 2026-12-17.
+- Test build: [CI run 50103252016](https://github.com/Atif9988/Drayce-development/actions/runs/50103252016), artifact 17139796393, commit `ad81b190d1d7f508ab854091034a228654d2bf4d`.
+- Owner-provided server Output showed the original demo and all three persistence checks passed, followed by `Drayce persistence mock demo passed`.
+- Memory-only backend; exact Studio build and local hash not recorded. Live DataStore behavior was not tested.
+
+### Recorded Studio verification — v0.3.0
 
 - Date: 2026-12-17.
 - Test build: CI run [50094630745](https://github.com/Atif9988/Drayce-development/actions/runs/50094630745), artifact `drayce-v0.3.0-development`, commit `43483dbff5721da824d50ea425f4d94033090202`.
@@ -37,7 +44,7 @@ Alternatively open the generated demo place and press Play; expect "Drayce packa
 
 ## Wally (not published)
 
-The proposed package coordinate is `atif9988/drayce-development@0.3.0`. Its namespace ownership and registry availability are not yet verified. The manifest deliberately has `private = true` to prevent accidental publishing. The six modules have no package dependencies. Before publishing, verify namespace ownership, package archive contents, Rojo package import and owner approval. Do not instruct users to install the coordinate until publication is confirmed.
+The proposed package coordinate is `atif9988/drayce-development@0.4.0`. Its namespace ownership and registry availability are not yet verified. The manifest deliberately has `private = true` to prevent accidental publishing. The modules have no package dependencies. Before publishing, verify namespace ownership, package archive contents, Rojo package import and owner approval. Do not instruct users to install the coordinate until publication is confirmed.
 
 With Wally 0.3.2 installed, inspect a local archive without publishing:
 
