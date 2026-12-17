@@ -28,10 +28,14 @@ An independent open-source Roblox and Luau development toolkit focused on reusab
 
 ## Installation
 
+For Rojo model builds and the proposed Wally package, see [Packaging](docs/PACKAGING.md). The package is not yet published on Wally.
+
+### Manual installation
+
 1. Download or clone this repository.
 2. Open Roblox Studio.
 3. Create a ModuleScript for each required utility.
-4. Copy the corresponding module from src/Utilities.
+4. Copy the corresponding individual module from src/Utilities (omit init.luau for a plain Folder).
 5. Require the ModuleScript from your game code.
 
 ## Quick Example
@@ -55,7 +59,8 @@ print(resources:Get("Coins"))
 
 ## Documentation
 
-- [API reference (development branch)](docs/API.md)
+- [API reference](docs/API.md)
+- [Packaging](docs/PACKAGING.md) and [benchmarks](docs/BENCHMARKS.md)
 - [Local verification](docs/TESTING.md)
 - [Roblox Studio smoke test](docs/STUDIO_TESTING.md)
 - [Development roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
@@ -75,7 +80,7 @@ Early development.
 The initial six modules have been implemented and
 have passed their runtime unit tests.
 
-The v0.2.0 development branch expands test coverage and API documentation. All six utilities passed an owner-operated Roblox Studio smoke test on December 17, 2026; see the [test record](docs/STUDIO_TESTING.md) for scope and limitations. See the roadmap for release gates.
+The published v0.2.0 expanded test coverage and API documentation. The v0.3.0 development branch adds packaging and reproducible benchmarks. All six utilities passed an owner-operated Roblox Studio smoke test on December 17, 2026; see the [test record](docs/STUDIO_TESTING.md) for scope and limitations. See the roadmap for release gates.
 
 ## Roadmap
 
@@ -90,7 +95,7 @@ The v0.2.0 development branch expands test coverage and API documentation. All s
 - [x] Roblox Studio smoke testing
 - [ ] Data persistence utilities
 - [x] Expanded API documentation
-- [ ] Performance benchmarking
+- [x] Reproducible benchmark harness
 - [ ] Community-driven improvements
 
 ## AI-Assisted Development

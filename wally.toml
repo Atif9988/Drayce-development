@@ -1,0 +1,13 @@
+[package]
+name = "atif9988/drayce-development"
+description = "Dependency-free utility modules for Luau and Roblox"
+version = "0.3.0"
+license = "MIT"
+authors = ["Drayce.Dev"]
+realm = "shared"
+registry = "https://github.com/UpliftGames/wally-index"
+private = true
+exclude = ["**"]
+include = ["wally.toml", "default.project.json", "LICENSE", "src", "src/Utilities", "src/Utilities/**"]
+
+[dependencies]

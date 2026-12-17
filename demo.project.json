@@ -1,0 +1,15 @@
+{
+  "name": "DrayceDevelopmentDemo",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "DrayceDevelopment": {
+        "$path": "src/Utilities"
+      },
+      "Demo": {
+        "$path": "examples/roblox/demo.server.luau"
+      }
+    }
+  }
+}

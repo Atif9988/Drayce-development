@@ -4,9 +4,17 @@ This file records meaningful changes by version. Publication status and release 
 
 ## Unreleased
 
-No changes recorded.
+### Added
+- Proposed Roblox package entry point, Rojo model and demo project, private Wally candidate manifest.
+- Standalone and Roblox purchase examples, benchmark harness and packaging documentation.
 
-## [0.2.0]
+### CI
+- Execute standalone example and informational benchmarks; build and inspect Rojo model and demo structure.
+
+### Documentation
+- Refresh current release status and v0.3.0 roadmap. Wally publication and package Studio smoke remain pending.
+
+## [0.2.0] - 2026-12-17
 
 ### Added
 - RateLimiter: explicit PruneIdle to reclaim idle, fully refilled buckets without granting extra capacity.
@@ -40,5 +48,5 @@ No changes recorded.
 - Standalone Luau runtime tests and GitHub Actions workflow.
 - MIT license, installation instructions and contribution guidelines.
 
-[0.2.0]: https://github.com/Atif9988/Drayce-development/releases
+[0.2.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.1.0

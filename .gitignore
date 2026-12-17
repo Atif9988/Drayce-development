@@ -1,0 +1,13 @@
+/build/
+/Packages/
+/ServerPackages/
+/DevPackages/
+/luau-bin/
+/rojo-bin/
+/wally-bin/
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.zip
+/sourcemap.json

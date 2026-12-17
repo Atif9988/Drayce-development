@@ -29,7 +29,9 @@ for file in "${files[@]}"; do luau "$file"; done
 To run static analysis from the repository root (standalone runtime code and tests only):
 
 ```bash
-luau-analyze src/Utilities/*.luau tests/*.test.luau
+luau-analyze src/Utilities/{TableUtils,Signal,RateLimiter,Retry,DataValidator,ResourceManager}.luau tests/*.test.luau examples/standalone/*.luau benchmarks/*.luau
 ```
 
-Roblox globals are not supplied by standalone analysis. The Studio smoke script must be run in Studio; it is deliberately not included in standalone test discovery.
+The brace expansion above is for Bash. In PowerShell, select the six individual files (exclude init.luau). Roblox globals are not supplied by standalone analysis. The Studio smoke script must be run in Studio; it is deliberately not included in standalone test discovery.
+
+Run the standalone example with `luau examples/standalone/purchase.luau` and the benchmark with `luau benchmarks/run.luau`. See [Packaging](PACKAGING.md) for the separate Roblox model and demo build.
