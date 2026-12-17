@@ -84,4 +84,17 @@ t = 8
 assert(not limited:Allow("a"))
 assert(not pcall(function() RateLimiter.new(2^53, 1) end))
 
+-- Even after reclamation, a rolled-back clock cannot grant extra tokens.
+local tick = 0
+local monotonic = RateLimiter.new(1, 1, function() return tick end)
+assert(monotonic:Allow("player"))
+tick = 10
+assert(monotonic:PruneIdle(1) == 1)
+tick = 2
+assert(monotonic:Allow("player"))
+tick = 10
+assert(not monotonic:Allow("player"))
+tick = 11
+assert(monotonic:Allow("player"))
+
 print("All RateLimiter tests passed!")

@@ -24,6 +24,10 @@ for Roblox and Luau developers.
 - Include tests for new functionality.
 - Document significant changes.
 
+## Verification
+
+Follow [local verification](docs/TESTING.md) and the [Studio smoke procedure](docs/STUDIO_TESTING.md) when relevant. Include regression tests and changelog entries for behavior changes. Keep public examples independent of proprietary games. See [SECURITY.md](SECURITY.md) for private vulnerability reporting and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community standards.
+
 ## Pull Request Process
 
 1. Fork the repository.

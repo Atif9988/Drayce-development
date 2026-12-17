@@ -53,6 +53,14 @@ end
 print(resources:Get("Coins"))
 ```
 
+## Documentation
+
+- [API reference (development branch)](docs/API.md)
+- [Local verification](docs/TESTING.md)
+- [Roblox Studio smoke test](docs/STUDIO_TESTING.md)
+- [Development roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
+- [Security policy](SECURITY.md) and [contribution guidelines](CONTRIBUTING.md)
+
 ## Testing
 
 Every module includes dedicated unit tests.
@@ -67,8 +75,7 @@ Early development.
 The initial six modules have been implemented and
 have passed their runtime unit tests.
 
-Further static analysis, Roblox Studio integration
-testing, and community feedback are planned.
+The v0.2.0 development branch expands test coverage and API documentation. Roblox Studio integration execution is not yet verified. See the roadmap for release gates.
 
 ## Roadmap
 

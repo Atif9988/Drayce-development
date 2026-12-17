@@ -20,11 +20,15 @@ function RateLimiter.new(capacity: number, refillRate: number, clock: (() -> num
     local getTime = clock or os.clock
     local buckets: {[Key]: Bucket} = {}
     local limiter = {}
+    local lastObserved: number? = nil
 
     local function now(): number
         local value = getTime()
         assert(finite(value), "Clock must return a finite number")
-        return value
+        local previous = lastObserved
+        local monotonic = if previous == nil then value else math.max(previous, value)
+        lastObserved = monotonic
+        return monotonic
     end
 
     local function available(bucket: Bucket, time: number): number

@@ -4,14 +4,27 @@ This file records meaningful changes. Unreleased entries describe proposed work,
 
 ## Unreleased
 
+### Added
+- RateLimiter: explicit PruneIdle to reclaim idle, fully refilled buckets without granting extra capacity.
+- DataValidator: opt-in unknown-field rejection and malformed-rule detection.
+- Retry: optional shouldRetry predicate for early termination.
+
 ### Fixed
+- RateLimiter: validate finite clock values and keys; clamp backward readings globally and reject unsafe capacity.
+- Signal: disconnect releases stored callbacks and owner references while preserving synchronous fail-fast dispatch.
+- TableUtils: iterative graph copying avoids recursion depth failures; preserves cycles and shared table identity.
+- DataValidator: raw field access prevents metatable-provided values satisfying required fields.
+- Retry: validate callbacks, options and safe attempt counts.
 - ResourceManager: reject amounts and resulting balances above 9,007,199,254,740,991 (2^53 - 1) to prevent unsafe integer arithmetic. This tightens the accepted input range; callers relying on larger balances must migrate to a suitable exact representation.
 
 ### Tests
 - Cover the maximum safe balance, addition overflow without balance mutation, unsafe initial values and unaffordable multi-resource spending.
 
+- Add regression coverage for all remaining modules (clock rollback, idle cleanup, schema errors, listener mutation, retry predicates and deep table graphs).
+
 ### Documentation
 - Establish a prioritized v0.2.0 roadmap and release acceptance criteria.
+- Add API reference, local test instructions, Studio smoke procedure, security policy, code of conduct, and issue/PR templates.
 
 ## [0.1.0] - 2026-12-15
 
