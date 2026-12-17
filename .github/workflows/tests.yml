@@ -50,5 +50,56 @@ jobs:
         shell: bash
         run: |
           shopt -s globstar nullglob
-          files=(src/**/*.luau tests/**/*.test.luau)
-          ./luau-bin/luau-analyze "${files[@]}"
+          files=(src/Utilities/*.luau tests/**/*.test.luau examples/standalone/*.luau benchmarks/*.luau)
+          # Roblox-only package entry point uses Instance-based requires.
+          filtered=()
+          for file in "${files[@]}"; do
+            if [[ "$file" != "src/Utilities/init.luau" ]]; then filtered+=("$file"); fi
+          done
+          ./luau-bin/luau-analyze "${filtered[@]}"
+
+      - name: Run standalone example
+        run: ./luau-bin/luau examples/standalone/purchase.luau
+
+      - name: Run informational benchmarks
+        run: ./luau-bin/luau benchmarks/run.luau
+
+      - name: Install Rojo
+        run: |
+          curl -fL https://github.com/rojo-rbx/rojo/releases/download/v7.7.0/rojo-7.7.0-linux-x86_64.zip -o rojo.zip
+          echo '22503e5839864f9d7c2171c48b536fc229f2cc4d8774c9cc149f60941d864073  rojo.zip' | sha256sum -c -
+          unzip -q rojo.zip -d rojo-bin
+          chmod +x rojo-bin/rojo
+
+      - name: Build and inspect Roblox model and demo
+        run: |
+          mkdir -p build
+          ./rojo-bin/rojo build default.project.json -o build/DrayceDevelopment.rbxmx
+          ./rojo-bin/rojo build demo.project.json -o build/DrayceDevelopmentDemo.rbxlx
+          python3 scripts/check_rojo_build.py
+
+      - name: Build importable binary model
+        run: ./rojo-bin/rojo build default.project.json -o build/DrayceDevelopment.rbxm
+
+      - name: Install Wally (local packaging only)
+        run: |
+          curl -fL https://github.com/UpliftGames/wally/releases/download/v0.3.2/wally-v0.3.2-linux.zip -o wally.zip
+          unzip -q wally.zip -d wally-bin
+          chmod +x wally-bin/wally
+
+      - name: Verify local Wally archive and Rojo compatibility
+        run: |
+          ./wally-bin/wally package --output build/drayce-development.zip
+          python3 scripts/check_wally_package.py
+          ./rojo-bin/rojo build build/wally-verified/default.project.json -o build/wally-package.rbxmx
+          python3 scripts/check_wally_package.py --verify-model
+
+      - name: Upload verified developer builds
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: drayce-v0.3.0-development
+          path: |
+            build/DrayceDevelopment.rbxm
+            build/DrayceDevelopmentDemo.rbxlx
+          if-no-files-found: error
+          retention-days: 14

@@ -1,6 +1,6 @@
-# API reference (v0.2.0 development)
+# API reference
 
-All utilities are dependency-free Luau ModuleScripts. The examples use Roblox-style imports; for standalone Luau use relative paths as in the test files. The release remains v0.1.0 until the owner approves publication.
+All utilities are dependency-free Luau ModuleScripts. The examples use Roblox-style imports; for standalone Luau use relative paths as in the test files. The latest published version at the start of v0.3.0 development is v0.2.0. See the [packaging guide](PACKAGING.md) for the proposed Roblox package entry point.
 
 ## TableUtils
 
