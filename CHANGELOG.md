@@ -1,8 +1,12 @@
 # Changelog
 
-This file records meaningful changes. Unreleased entries describe proposed work, not a published version.
+This file records meaningful changes by version. Publication status and release dates are authoritative on the [GitHub Releases page](https://github.com/Atif9988/Drayce-development/releases).
 
 ## Unreleased
+
+No changes recorded.
+
+## [0.2.0]
 
 ### Added
 - RateLimiter: explicit PruneIdle to reclaim idle, fully refilled buckets without granting extra capacity.
@@ -23,9 +27,7 @@ This file records meaningful changes. Unreleased entries describe proposed work,
 
 ### Tests
 - Cover the maximum safe balance, addition overflow without balance mutation, unsafe initial values and unaffordable multi-resource spending.
-
 - Add regression coverage for all remaining modules (clock rollback, idle cleanup, schema errors, listener mutation, retry predicates and deep table graphs).
-
 - All six Roblox Studio server smoke checks passed in the owner's test place on 2026-12-17 (see docs/STUDIO_TESTING.md).
 
 ### Documentation
@@ -38,4 +40,5 @@ This file records meaningful changes. Unreleased entries describe proposed work,
 - Standalone Luau runtime tests and GitHub Actions workflow.
 - MIT license, installation instructions and contribution guidelines.
 
+[0.2.0]: https://github.com/Atif9988/Drayce-development/releases
 [0.1.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.1.0
