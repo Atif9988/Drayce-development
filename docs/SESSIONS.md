@@ -27,6 +27,12 @@ local adapter = Persistence.NewDataStoreAdapter(store, options)
 
 Only call from trusted server code in an isolated test experience. Construction does not write data. The adapter preserves existing metadata and user IDs, but does not assign IDs to new records; production privacy/user association needs separate design. It uses UpdateAsync and uncached GetAsync. Callback cancellation is normalized only after successful return; errors propagate to the persistence protocol. Mock method-contract tests are not real DataStore verification.
 
+## Recorded verification
+
+CI [50111588015](https://github.com/Atif9988/Drayce-development/actions/runs/50111588015) passed all runtime and static checks after correcting the frozen handle type. Owner-provided Studio Output on 2026-12-18 IST for artifact 17141997728, commit `d9a71c16a4af945dd70e655dcce196644466f50f`, shows the original demo, persistence mock demo, session ownership/save, expiry takeover/stale fencing, release/reopen and final session mock pass. Exact Studio build and local file hash not recorded.
+
+The [isolated live harness](LIVE_TEST.md) is separate and disabled by default. It has not been executed yet.
+
 ## Release gates
 
 Before live integration claims, test an isolated published experience with Studio API access deliberately enabled only there: actual return/cancellation, metadata, read after write, restart, two-server contention, expiry takeover and stale owner rejection. Before production claims, add per-key serialized lifecycle, bounded read retries with backoff, autosave/renewal scheduling, disconnect/shutdown deadlines, explicit failure recovery and privacy handling. No blind write retry. No production game data.

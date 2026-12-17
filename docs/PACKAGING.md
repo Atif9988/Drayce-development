@@ -28,6 +28,12 @@ The workflow also creates a downloadable CI artifact (on successful builds, reta
 
 Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" and "Drayce persistence mock demo passed" in server Output. Also expect `Drayce session mock demo passed`. These checks use memory only. Do not sync the demo project into an existing game.
 
+### Recorded Studio verification — v0.5.0
+
+- Owner-operated session mock passed 2026-12-18 IST using [CI artifact 17141997728](https://github.com/Atif9988/Drayce-development/actions/runs/50111588015/artifacts/17141997728), commit `d9a71c16a4af945dd70e655dcce196644466f50f`.
+- All three session checks and both earlier demos passed in server Output. Memory only; no live DataStore test.
+- Separate guarded [live integration harness](LIVE_TEST.md) is not part of the regular model/demo distribution.
+
 ### Recorded Studio verification — v0.4.0
 
 - Date: 2026-12-17.
