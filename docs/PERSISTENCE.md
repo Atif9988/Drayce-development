@@ -1,6 +1,6 @@
 # Persistence — experimental foundation
 
-This module is in development. Do not replace production player data systems with it.
+This v0.4.0 module is an experimental foundation, verified using mock storage only. Do not replace production player data systems with it.
 
 ## Contract
 

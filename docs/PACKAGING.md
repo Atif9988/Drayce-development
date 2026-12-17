@@ -1,6 +1,6 @@
-# Installation and packaging (v0.4.0 development)
+# Installation and packaging (v0.4.0)
 
-The latest published GitHub release at the start of v0.4.0 is [v0.3.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0). v0.4.0 development artifacts include an experimental seventh module. Wally is not published.
+Check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status and downloadable assets. v0.4.0 includes an experimental seventh module, tested with simulated storage only. Wally is not published.
 
 ## Manual installation
 
@@ -24,7 +24,7 @@ local wallet = Toolkit.ResourceManager.new({Coins = 10})
 assert(wallet:Spend({Coins = 1}))
 ```
 
-The workflow also creates a downloadable development artifact (on successful builds, retained for 14 days). It contains the model and isolated demo place, not a registry release.
+The workflow also creates a downloadable CI artifact (on successful builds, retained for 14 days). It contains the model and isolated demo place, not a registry release.
 
 Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" and "Drayce persistence mock demo passed" in server Output. The new persistence checks use memory only. Do not sync the demo project into an existing game.
 

@@ -1,6 +1,6 @@
 # Development roadmap
 
-Published baseline: [v0.3.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0), commit `b528cfa12112d055fab0b4c033f3e6514f4d4bcf`. Both Roblox release assets verified present. v0.4.0 is in development.
+Published baseline: [v0.3.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0), commit `b528cfa12112d055fab0b4c033f3e6514f4d4bcf`. Both Roblox release assets verified present. v0.4.0 experimental foundation is merged and approved for GitHub publication. See [Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status.
 
 ## v0.4.0 — Persistence foundation
 
@@ -12,7 +12,8 @@ Published baseline: [v0.3.0](https://github.com/Atif9988/Drayce-development/rele
 - [x] Initial seven runtime suites, static analysis and package builds passed; reconfirm at final head.
 - [x] Owner-operated Studio mock demo passed on 2026-12-17 (CI artifact 17139796393); live backend integration not verified.
 - [ ] Before claiming production or live DataStore support: isolated published test experience, cancellation/return verification, read/write/restart tests, multi-server conflict tests and player lifecycle safety review. Not covered by experimental release scope.
-- [ ] Owner approves merge and separately approves GitHub publication.
+- [x] Owner approved merge and GitHub publication separately; PR #3 merged, main CI passed (50106752245).
+- [ ] Confirm GitHub v0.4.0 publication and both attached Roblox assets. Wally publication is not authorized.
 
 ## Completed releases
 

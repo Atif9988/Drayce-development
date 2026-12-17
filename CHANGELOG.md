@@ -4,6 +4,10 @@ This file records meaningful changes by version. Publication status and release 
 
 ## Unreleased
 
+No changes recorded.
+
+## [0.4.0]
+
 ### Added
 - Experimental Persistence module with injected backend, detached snapshots, create-only initialization, revision-checked saves, explicit schema migration, and uncertain-write handling.
 - Mock adapter regression tests covering stale writers, callback replay, corrupted records, invalid payloads and transport failures.
@@ -62,6 +66,7 @@ This file records meaningful changes by version. Publication status and release 
 - Standalone Luau runtime tests and GitHub Actions workflow.
 - MIT license, installation instructions and contribution guidelines.
 
+[0.4.0]: https://github.com/Atif9988/Drayce-development/releases
 [0.3.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.1.0
