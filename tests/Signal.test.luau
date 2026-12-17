@@ -58,4 +58,43 @@ temporary:Disconnect()
 
 signal:DisconnectAll()
 
+-- Snapshot ordering: new listeners wait until the next dispatch, removed ones skip.
+local mutation = Signal.new()
+local order: {string} = {}
+local later: any
+mutation:Connect(function()
+    table.insert(order, "first")
+    later:Disconnect()
+    mutation:Connect(function() table.insert(order, "new") end)
+end)
+later = mutation:Connect(function() table.insert(order, "removed") end)
+mutation:Fire()
+assert(table.concat(order, ",") == "first")
+mutation:Fire()
+assert(table.concat(order, ",") == "first,first,new")
+
+local failFast = Signal.new()
+local reached = false
+local broken = failFast:Connect(function() error("listener failure") end)
+failFast:Connect(function() reached = true end)
+assert(not pcall(function() failFast:Fire() end))
+assert(not reached)
+broken:Disconnect()
+failFast:Fire()
+assert(reached)
+
+local reentrant = Signal.new()
+local seen: {number} = {}
+reentrant:Connect(function(value)
+    table.insert(seen, value)
+    if value == 1 then reentrant:Fire(2) end
+end)
+reentrant:Fire(1)
+assert(seen[1] == 1 and seen[2] == 2 and #seen == 2)
+local clearing = Signal.new()
+clearing:Connect(function() clearing:DisconnectAll() end)
+local skipped = clearing:Connect(function() error("should not run") end)
+clearing:Fire()
+skipped:Disconnect()
+
 print("All Signal tests passed!")

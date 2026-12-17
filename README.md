@@ -53,6 +53,14 @@ end
 print(resources:Get("Coins"))
 ```
 
+## Documentation
+
+- [API reference (development branch)](docs/API.md)
+- [Local verification](docs/TESTING.md)
+- [Roblox Studio smoke test](docs/STUDIO_TESTING.md)
+- [Development roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
+- [Security policy](SECURITY.md) and [contribution guidelines](CONTRIBUTING.md)
+
 ## Testing
 
 Every module includes dedicated unit tests.
@@ -67,8 +75,7 @@ Early development.
 The initial six modules have been implemented and
 have passed their runtime unit tests.
 
-Further static analysis, Roblox Studio integration
-testing, and community feedback are planned.
+The v0.2.0 development branch expands test coverage and API documentation. All six utilities passed an owner-operated Roblox Studio smoke test on December 17, 2026; see the [test record](docs/STUDIO_TESTING.md) for scope and limitations. See the roadmap for release gates.
 
 ## Roadmap
 
@@ -79,10 +86,10 @@ testing, and community feedback are planned.
 - [x] Data validation
 - [x] Resource management
 - [x] Automated runtime testing
-- [ ] Static type verification
-- [ ] Roblox Studio integration testing
+- [x] Static type verification
+- [x] Roblox Studio smoke testing
 - [ ] Data persistence utilities
-- [ ] Expanded API documentation
+- [x] Expanded API documentation
 - [ ] Performance benchmarking
 - [ ] Community-driven improvements
 

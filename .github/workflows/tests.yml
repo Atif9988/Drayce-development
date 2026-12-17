@@ -17,13 +17,16 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 security backport
+        with:
+          persist-credentials: false
 
       - name: Install Luau
         run: |
           curl -fL https://github.com/luau-lang/luau/releases/download/0.744/luau-ubuntu.zip -o luau.zip
+          echo '6506f0852c623aaffcb28494aac16c26dc04a269ea0e16cc0aafc8c8ac79f3ec  luau.zip' | sha256sum -c -
           unzip -q luau.zip -d luau-bin
-          chmod +x luau-bin/luau
+          chmod +x luau-bin/luau luau-bin/luau-analyze
 
       - name: Run all Luau tests
         shell: bash
@@ -42,3 +45,10 @@ jobs:
           done
 
           echo "All test files passed!"
+
+      - name: Static type analysis
+        shell: bash
+        run: |
+          shopt -s globstar nullglob
+          files=(src/**/*.luau tests/**/*.test.luau)
+          ./luau-bin/luau-analyze "${files[@]}"
