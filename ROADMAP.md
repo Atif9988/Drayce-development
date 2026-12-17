@@ -4,13 +4,14 @@ Published baseline: [v0.3.0](https://github.com/Atif9988/Drayce-development/rele
 
 ## v0.4.0 — Persistence foundation
 
-- [ ] Review persistence contracts and failure model before release.
+- [x] Reviewed experimental single-key contract, callback replay, conditional writes, unknown outcomes and Roblox documentation; limitations documented in docs/PERSISTENCE.md. Live backend integration is not verified.
 - [x] Injected adapter, create-only initialization, detached snapshots, revision writes and explicit migration implemented; initial CI passed (50102972718).
 - [x] Initial mock regression tests passed for corrupted records, stale writers, replay, uncertain writes, transport failures and invalid data.
-- [x] Roblox adapter example documented; isolated Studio mock demo implemented (runtime verification pending).
-- [ ] Evaluate session ownership, autosave, ordered retries and shutdown behavior separately; do not imply production-ready player lifecycle without those tests.
+- [x] Roblox adapter example documented; isolated Studio mock demo implemented and owner-tested.
+- [x] Scope decision: defer session ownership, autosave, ordered retries and shutdown behavior to a separately designed and tested milestone; not part of the experimental foundation.
 - [x] Initial seven runtime suites, static analysis and package builds passed; reconfirm at final head.
-- [ ] Owner-operated Studio mock demo runtime; live backend integration not yet verified.
+- [x] Owner-operated Studio mock demo passed on 2026-12-17 (CI artifact 17139796393); live backend integration not verified.
+- [ ] Before claiming production or live DataStore support: isolated published test experience, cancellation/return verification, read/write/restart tests, multi-server conflict tests and player lifecycle safety review. Not covered by experimental release scope.
 - [ ] Owner approves merge and separately approves GitHub publication.
 
 ## Completed releases

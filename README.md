@@ -29,7 +29,7 @@ An independent open-source Roblox and Luau development toolkit focused on reusab
 
 ## Installation
 
-For v0.3.0 Roblox builds, check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for the importable model and demo place, or build locally using [Packaging](docs/PACKAGING.md). The package is not published on Wally. v0.4.0 development adds an experimental persistence module; see its safety boundaries before use.
+For v0.3.0 Roblox builds, check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for the importable model and demo place, or build locally using [Packaging](docs/PACKAGING.md). The package is not published on Wally. v0.4.0 development adds an experimental persistence module. Its owner-operated Studio memory-only demo passed; live DataStore integration and production player lifecycle are not verified. See its safety boundaries before use.
 
 ### Manual installation
 

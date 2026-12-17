@@ -10,7 +10,7 @@ An injected adapter supplies read(key) and update(key, transform). The read oper
 
 Statuses: ok (detached record), missing (read only), invalid (input or migration), conflict (revision/schema or existence mismatch), corrupt (stored format rejected), read_failed (backend read failed), unknown (write outcome cannot be confirmed). On unknown, halt writes for that key and reconcile with an uncached read; a failed call can have committed. Do not retry blindly, overwrite from defaults, or assume a refund is safe. A later read may not prove which writer committed. On conflict, reread and resolve intent explicitly.
 
-Create(adapter, key, schemaVersion, data); Read(adapter, key); Save(adapter, key, expectedRevision, schemaVersion, data); Migrate(adapter, key, readRecord, targetSchema, steps). Migrations are explicit sequential pure transformations indexed by old schema version; each is applied to detached data before a conditional write. They cannot downgrade or skip missing steps. Keep migrations deterministic; do not yield or call external services.
+Create(adapter, key, schemaVersion, data); Read(adapter, key); Save(adapter, key, expectedRevision, schemaVersion, data); Migrate(adapter, key, readRecord, targetSchema, steps). Migrations are explicit sequential pure transformations indexed by old schema version; each is applied to detached data before a conditional write. They cannot downgrade or skip missing steps. Keep migrations deterministic; do not yield or call external services. The caller must bind each revision and migration snapshot to the same adapter/store/key from which it was read. Revisions are not globally unique and the API does not authenticate a snapshot's origin. Use trusted server code only. Application schema validation is separate from the serialization subset.
 
 ## Data subset
 
@@ -55,6 +55,14 @@ The generated demo place runs the original purchase example and a memory-only pe
 - Drayce persistence mock demo passed
 
 No API services need to be enabled. This does not exercise live DataStoreService, session lifecycle or multiplayer behavior.
+
+## Recorded verification and contract review
+
+On 2026-12-17 the owner ran the generated demo from [CI run 50103252016](https://github.com/Atif9988/Drayce-development/actions/runs/50103252016), artifact 17139796393, source commit `ad81b190d1d7f508ab854091034a228654d2bf4d`. The supplied server Output showed balances 80 and 70, the original package pass, all three persistence PASS messages and the final persistence mock demo pass. Exact Studio build and local file hash were not captured.
+
+The experimental contract was reviewed against Roblox Creator Hub documentation on UpdateAsync callback cancellation/replay, uncached verification reads and uncertain write outcomes (references below). This is a documentation review, not a real service integration test. The injected backend must honor its contract; a malicious or defective adapter cannot be made safe by revision checks alone.
+
+For a future live integration milestone, verify cancellation and actual returned values, metadata/user-ID preservation, UTF-8 and serialized-size limits, request budgets, backend errors, restart persistence and two-server conflicts in an isolated published test experience. For production player lifecycle additionally require fenced session ownership, ordered saves, shutdown and disconnect behavior, recovery, and purchase idempotency. Do not infer these guarantees from mock tests.
 
 ## Deliberate exclusions
 

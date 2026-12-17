@@ -9,6 +9,9 @@ This file records meaningful changes by version. Publication status and release 
 - Mock adapter regression tests covering stale writers, callback replay, corrupted records, invalid payloads and transport failures.
 - Memory-only Studio persistence demo, adapter example and documented safety boundaries.
 
+### Verification
+- Owner-operated Studio demo passed on 2026-12-17: original package, stale write rejection, migration and simulated uncertain-write reconciliation. No live backend test or production-readiness claim.
+
 ### Compatibility
 - Existing six modules unchanged. The Roblox package adds one module; Wally remains private.
 

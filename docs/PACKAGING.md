@@ -28,7 +28,14 @@ The workflow also creates a downloadable development artifact (on successful bui
 
 Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" and "Drayce persistence mock demo passed" in server Output. The new persistence checks use memory only. Do not sync the demo project into an existing game.
 
-### Recorded Studio verification
+### Recorded Studio verification — v0.4.0
+
+- Date: 2026-12-17.
+- Test build: [CI run 50103252016](https://github.com/Atif9988/Drayce-development/actions/runs/50103252016), artifact 17139796393, commit `ad81b190d1d7f508ab854091034a228654d2bf4d`.
+- Owner-provided server Output showed the original demo and all three persistence checks passed, followed by `Drayce persistence mock demo passed`.
+- Memory-only backend; exact Studio build and local hash not recorded. Live DataStore behavior was not tested.
+
+### Recorded Studio verification — v0.3.0
 
 - Date: 2026-12-17.
 - Test build: CI run [50094630745](https://github.com/Atif9988/Drayce-development/actions/runs/50094630745), artifact `drayce-v0.3.0-development`, commit `43483dbff5721da824d50ea425f4d94033090202`.
