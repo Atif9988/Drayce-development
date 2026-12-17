@@ -17,6 +17,10 @@ This file records meaningful changes. Unreleased entries describe proposed work,
 - Retry: validate callbacks, options and safe attempt counts.
 - ResourceManager: reject amounts and resulting balances above 9,007,199,254,740,991 (2^53 - 1) to prevent unsafe integer arithmetic. This tightens the accepted input range; callers relying on larger balances must migrate to a suitable exact representation.
 
+### CI
+- Pin checkout to a verified commit, disable credential persistence, check Luau release archive SHA-256 and run standalone static type analysis.
+- Correct type diagnostics in DataValidator and ResourceManager and make test assertions type-correct.
+
 ### Tests
 - Cover the maximum safe balance, addition overflow without balance mutation, unsafe initial values and unaffordable multi-resource spending.
 

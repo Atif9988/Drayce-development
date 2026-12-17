@@ -37,7 +37,7 @@ end, 3)
 
 assert(success == false)
 assert(attempts == 3)
-assert(string.find(tostring(result), "Permanent failure"))
+assert(string.find(tostring(result), "Permanent failure") ~= nil)
 
 -- Test retry callback
 local callbackCount = 0
@@ -56,7 +56,7 @@ assert(callbackCount == 3)
 -- Test invalid configurations
 for _, invalid in ipairs({0, -1, 1.5, math.huge}) do
     assert(not pcall(function()
-        Retry.Run(function() end, invalid)
+        Retry.Run(function() return nil end, invalid)
     end))
 end
 

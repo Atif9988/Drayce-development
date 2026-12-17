@@ -16,15 +16,20 @@ local function finite(value: any): boolean
     return type(value) == "number" and value == value and math.abs(value) < math.huge
 end
 
+-- Raw reads cross a runtime-validated, dynamically keyed input boundary.
+local function rawField(record: any, field: string): any
+    return rawget(record, field)
+end
+
 local function validRule(rule: any): boolean
     if type(rule) ~= "table" then
         return false
     end
-    local kind = rawget(rule, "kind")
-    local required = rawget(rule, "required")
-    local integer = rawget(rule, "integer")
-    local minimum = rawget(rule, "min")
-    local maximum = rawget(rule, "max")
+    local kind = rawField(rule, "kind")
+    local required = rawField(rule, "required")
+    local integer = rawField(rule, "integer")
+    local minimum = rawField(rule, "min")
+    local maximum = rawField(rule, "max")
     return type(kind) == "string" and #kind > 0
         and (required == nil or type(required) == "boolean")
         and (integer == nil or type(integer) == "boolean")
@@ -39,7 +44,7 @@ function DataValidator.Validate(data: any, schema: Schema, options: Options?): (
         return false, {"Expected a schema table"}
     end
     if options ~= nil and (type(options) ~= "table"
-        or (rawget(options, "rejectUnknown") ~= nil and type(rawget(options, "rejectUnknown")) ~= "boolean")) then
+        or (rawField(options, "rejectUnknown") ~= nil and type(rawField(options, "rejectUnknown")) ~= "boolean")) then
         return false, {"Invalid validation options"}
     end
 
@@ -62,13 +67,13 @@ function DataValidator.Validate(data: any, schema: Schema, options: Options?): (
     for field, rule in pairs(schema) do
         local value = rawget(data, field)
         if value == nil then
-            if rawget(rule, "required") then
+            if rawField(rule, "required") then
                 table.insert(errors, field .. " is required")
             end
             continue
         end
 
-        if typeof(value) ~= rawget(rule, "kind") then
+        if typeof(value) ~= rawField(rule, "kind") then
             table.insert(errors, field .. " has an invalid type")
             continue
         end
@@ -78,20 +83,20 @@ function DataValidator.Validate(data: any, schema: Schema, options: Options?): (
                 table.insert(errors, field .. " must be finite")
                 continue
             end
-            local minimum = rawget(rule, "min")
-            local maximum = rawget(rule, "max")
+            local minimum: number? = rawField(rule, "min")
+            local maximum: number? = rawField(rule, "max")
             if minimum ~= nil and value < minimum then
                 table.insert(errors, field .. " is below minimum")
             end
             if maximum ~= nil and value > maximum then
                 table.insert(errors, field .. " exceeds maximum")
             end
-            if rawget(rule, "integer") and value % 1 ~= 0 then
+            if rawField(rule, "integer") and value % 1 ~= 0 then
                 table.insert(errors, field .. " must be an integer")
             end
         end
     end
-    if options and rawget(options, "rejectUnknown") then
+    if options and rawField(options, "rejectUnknown") then
         for field in pairs(data) do
             if type(field) ~= "string" then
                 table.insert(errors, "Unknown non-string field")

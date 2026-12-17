@@ -4,6 +4,14 @@
 
 local ResourceManager = {}
 
+export type Manager = {
+    Get: (Manager, string) -> number,
+    Add: (Manager, string, number) -> number,
+    CanAfford: (Manager, {[string]: number}) -> boolean,
+    Spend: (Manager, {[string]: number}) -> boolean,
+    GetAll: (Manager) -> {[string]: number}
+}
+
 -- Luau numbers use double precision; integer arithmetic is exact in this range.
 local MAX_SAFE_INTEGER = 9007199254740991
 
@@ -14,9 +22,9 @@ local function isValidAmount(amount: number): boolean
         and amount % 1 == 0
 end
 
-function ResourceManager.new(initial: {[string]: number}?)
+function ResourceManager.new(initial: {[string]: number}?): Manager
     local resources: {[string]: number} = {}
-    local manager = {}
+    local manager = {} :: Manager
 
     if initial then
         for name, amount in pairs(initial) do
@@ -25,11 +33,11 @@ function ResourceManager.new(initial: {[string]: number}?)
         end
     end
 
-    function manager:Get(name: string): number
+    function manager.Get(_self: Manager, name: string): number
         return resources[name] or 0
     end
 
-    function manager:Add(name: string, amount: number): number
+    function manager.Add(self: Manager, name: string, amount: number): number
         assert(isValidAmount(amount), "Invalid resource amount")
 
         local total = self:Get(name) + amount
@@ -39,7 +47,7 @@ function ResourceManager.new(initial: {[string]: number}?)
         return total
     end
 
-    function manager:CanAfford(cost: {[string]: number}): boolean
+    function manager.CanAfford(self: Manager, cost: {[string]: number}): boolean
         for name, amount in pairs(cost) do
             if not isValidAmount(amount) then
                 return false
@@ -53,7 +61,7 @@ function ResourceManager.new(initial: {[string]: number}?)
         return true
     end
 
-    function manager:Spend(cost: {[string]: number}): boolean
+    function manager.Spend(self: Manager, cost: {[string]: number}): boolean
         if not self:CanAfford(cost) then
             return false
         end
@@ -65,7 +73,7 @@ function ResourceManager.new(initial: {[string]: number}?)
         return true
     end
 
-    function manager:GetAll(): {[string]: number}
+    function manager.GetAll(_self: Manager): {[string]: number}
         return table.clone(resources)
     end
 
