@@ -24,6 +24,8 @@ local wallet = Toolkit.ResourceManager.new({Coins = 10})
 assert(wallet:Spend({Coins = 1}))
 ```
 
+The workflow also creates a downloadable development artifact (on successful builds, retained for 14 days). It contains the model and isolated demo place, not a registry release.
+
 Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" in server Output. Do not sync the demo project into an existing game.
 
 ## Wally (not published)
@@ -35,6 +37,8 @@ With Wally 0.3.2 installed, inspect a local archive without publishing:
 ```sh
 wally package --output build/drayce-development.zip
 ```
+
+CI uses the pinned Wally 0.3.2 official release asset for local packaging; GitHub did not expose a published SHA-256 digest for that older asset, so its integrity is not independently checksum-verified. No Wally credentials or publish command are used. The archive check enforces an exact allowlist and compares packaged source bytes with the checkout; Rojo builds the extracted archive separately.
 
 Wally release page: https://github.com/UpliftGames/wally/releases/tag/v0.3.2
 

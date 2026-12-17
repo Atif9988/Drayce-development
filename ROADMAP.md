@@ -4,12 +4,13 @@ Published baseline: [v0.2.0](https://github.com/Atif9988/Drayce-development/rele
 
 ## v0.3.0 — Developer experience and performance
 
-- [ ] Rojo package model and isolated example place: build and inspect output in CI, then run package smoke in Studio.
+- [x] Rojo model and isolated demo project built and hierarchy verified (CI run 50094236963).
+- [ ] Execute package demo in Roblox Studio.
 - [ ] Wally candidate manifest and safe local archive verification; validate registry scope availability and publish only with explicit owner approval.
-- [ ] Reproducible timing and net heap benchmark harness for all six modules; record measured baseline and limitations.
-- [ ] Standalone and Studio examples of a server-owned purchase simulation; run the examples.
+- [x] Six benchmark workloads executed and observed baseline recorded in docs/BENCHMARKS.md.
+- [x] Standalone purchase simulation passed CI; Studio demo runtime remains pending.
 - [ ] Installation, package API and contributor instructions reviewed.
-- [ ] Retain all v0.2.0 runtime and static tests; no regressions.
+- [x] Existing six runtime test suites and standalone static analysis passed (reconfirm at release head).
 - [ ] Owner approves merge and separately approves GitHub release. Wally registry publication requires separate approval.
 
 ## Completed v0.2.0

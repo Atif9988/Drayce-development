@@ -77,3 +77,29 @@ jobs:
           ./rojo-bin/rojo build default.project.json -o build/DrayceDevelopment.rbxmx
           ./rojo-bin/rojo build demo.project.json -o build/DrayceDevelopmentDemo.rbxlx
           python3 scripts/check_rojo_build.py
+
+      - name: Build importable binary model
+        run: ./rojo-bin/rojo build default.project.json -o build/DrayceDevelopment.rbxm
+
+      - name: Install Wally (local packaging only)
+        run: |
+          curl -fL https://github.com/UpliftGames/wally/releases/download/v0.3.2/wally-v0.3.2-linux.zip -o wally.zip
+          unzip -q wally.zip -d wally-bin
+          chmod +x wally-bin/wally
+
+      - name: Verify local Wally archive and Rojo compatibility
+        run: |
+          ./wally-bin/wally package --output build/drayce-development.zip
+          python3 scripts/check_wally_package.py
+          ./rojo-bin/rojo build build/wally-verified/default.project.json -o build/wally-package.rbxmx
+          python3 scripts/check_wally_package.py --verify-model
+
+      - name: Upload verified developer builds
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: drayce-v0.3.0-development
+          path: |
+            build/DrayceDevelopment.rbxm
+            build/DrayceDevelopmentDemo.rbxlx
+          if-no-files-found: error
+          retention-days: 14

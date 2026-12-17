@@ -10,6 +10,7 @@ This file records meaningful changes by version. Publication status and release 
 
 ### CI
 - Execute standalone example and informational benchmarks; build and inspect Rojo model and demo structure.
+- Add local Wally archive allowlist/source verification, extracted archive model build, and downloadable Rojo build artifacts.
 
 ### Documentation
 - Refresh current release status and v0.3.0 roadmap. Wally publication and package Studio smoke remain pending.
