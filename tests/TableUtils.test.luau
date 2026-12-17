@@ -37,4 +37,28 @@ circular.self = circular
 local cloned = TableUtils.DeepCopy(circular)
 assert(cloned.self == cloned)
 
+-- Shared graph references and table keys retain identity within the copy.
+local shared = {value = 1}
+local graph: {[any]: any} = {a = shared, b = shared}
+graph[shared] = graph
+local graphCopy = TableUtils.DeepCopy(graph)
+assert(graphCopy.a == graphCopy.b and graphCopy.a ~= shared)
+assert(graphCopy[graphCopy.a] == graphCopy)
+assert(graphCopy[shared] == nil)
+assert(TableUtils.DeepCopy(42) == 42)
+assert(TableUtils.DeepCopy(nil) == nil)
+local meta = setmetatable({x = 1}, {__index = {virtual = 2}})
+local plain = TableUtils.DeepCopy(meta)
+assert(getmetatable(plain) == nil and plain.x == 1 and plain.virtual == nil)
+local deep: any = {}
+local cursor: any = deep
+for _ = 1, 5000 do
+    cursor.child = {}
+    cursor = cursor.child
+end
+cursor.tail = true
+local deepCopy: any = TableUtils.DeepCopy(deep)
+for _ = 1, 5000 do deepCopy = deepCopy.child end
+assert(deepCopy.tail == true)
+
 print("All TableUtils tests passed!")

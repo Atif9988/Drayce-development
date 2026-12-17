@@ -60,4 +60,26 @@ for _, invalid in ipairs({0, -1, 1.5, math.huge}) do
     end))
 end
 
+-- False and nil are successful return values, not thrown errors.
+local okFalse, falseValue, falseAttempts = Retry.Run(function() return false end, 2)
+assert(okFalse and falseValue == false and falseAttempts == 1)
+local okNil, nilValue = Retry.Run(function() return nil end, 2)
+assert(okNil and nilValue == nil)
+local predicateCalls = 0
+local retryCalls = 0
+local stopped, _, stoppedAt = Retry.Run(function() error("permanent") end, 5,
+    function() retryCalls += 1 end,
+    {shouldRetry = function(attempt, _failure)
+        predicateCalls += 1
+        return attempt < 2
+    end})
+assert(not stopped and stoppedAt == 2 and predicateCalls == 2 and retryCalls == 1)
+assert(not pcall(function()
+    Retry.Run(function() error("failure") end, 2, function() error("hook failure") end)
+end))
+assert(not pcall(function()
+    Retry.Run(function() error("failure") end, 2, nil, {shouldRetry = function() error("predicate failure") end})
+end))
+assert(not pcall(function() Retry.Run(function() return 1 end, 2^53) end))
+
 print("All Retry tests passed!")
