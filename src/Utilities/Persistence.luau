@@ -366,4 +366,274 @@ function Persistence.NewDataStoreAdapter(store: any, readOptions: any): Adapter
     }
 end
 
+
+-- Experimental, application-driven lifecycle coordinator. No implicit write retries.
+-- The host schedules Step and owns player events; no Roblox globals here.
+export type LifecycleConfig = {
+    adapter: Adapter, clock: Clock, elapsed: Clock,
+    ttl: number, safetyMargin: number, saveInterval: number,
+    maxEntries: number, maxInFlight: number,
+}
+type Entry = {
+    state: string, reason: string?, closing: boolean, busy: boolean,
+    handle: Handle?, data: {[any]: any}?, expiresAt: number, dueAt: number, dirty: boolean,
+}
+export type LifecycleStatus = {
+    state: string, reason: string?, dirty: boolean, busy: boolean,
+    revision: number?, expiresAt: number,
+}
+local Lifecycle = {}
+
+function Lifecycle.new(config: LifecycleConfig)
+    checkAdapter(config.adapter)
+    assert(type(config.clock) == "function" and type(config.elapsed) == "function", "Clocks required")
+    assert(ttlValid(config.ttl) and integer(config.safetyMargin, 1)
+        and integer(config.saveInterval, 1) and config.saveInterval + config.safetyMargin < config.ttl,
+        "Require save interval plus safety margin below TTL")
+    assert(integer(config.maxEntries, 1) and config.maxEntries <= 10000
+        and integer(config.maxInFlight, 1) and config.maxInFlight <= config.maxEntries, "Invalid capacity")
+    -- Capture options rather than retaining a mutable configuration table.
+    local adapter, clock, elapsed = config.adapter, config.clock, config.elapsed
+    local ttl, margin, interval = config.ttl, config.safetyMargin, config.saveInterval
+    local capacity, concurrency = config.maxEntries, config.maxInFlight
+    local entries: {[string]: Entry} = {}
+    local count, inFlight = 0, 0
+    local lastClock, lastElapsed = -1, -1
+    local clockBad, elapsedBad = false, false
+    local shuttingDown = false
+    local deadline = 0
+
+    local function safeNow(): number?
+        if clockBad then return nil end
+        local ok, n = pcall(clock)
+        if not ok or not integer(n, 0) or n > MAX_INT - 3600 or n < lastClock then
+            clockBad = true
+            return nil
+        end
+        lastClock = n
+        return n
+    end
+    local function safeElapsed(): number?
+        if elapsedBad then return nil end
+        local ok, n = pcall(elapsed)
+        if not ok or type(n) ~= "number" or n ~= n or n < 0 or n == math.huge or n < lastElapsed then
+            elapsedBad = true
+            return nil
+        end
+        lastElapsed = n
+        return n
+    end
+    local function withinDeadline(): boolean
+        if not shuttingDown then return true end
+        local n = safeElapsed()
+        return n ~= nil and n < deadline
+    end
+    local function guardedClock(): number
+        assert(withinDeadline(), "Shutdown deadline reached")
+        return assert(safeNow(), "Unsafe lease clock")
+    end
+    local function fail(e: Entry, reason: string): string
+        e.state, e.reason = "failed", reason
+        e.handle, e.data = nil, nil
+        return "failed"
+    end
+    local function reserve(e: Entry)
+        e.busy = true
+        inFlight += 1
+    end
+    local function finish(e: Entry)
+        e.busy = false
+        inFlight -= 1
+    end
+    local function adopt(key: string, e: Entry, result: SessionResult): string
+        if result.status ~= "ok" or not result.record then return fail(e, result.status) end
+        local record = result.record
+        local handle = Session.Handle(key, record)
+        local lease = record.lease
+        local now = safeNow()
+        if not handle or not lease or not now or now >= lease.expiresAt - margin then
+            return fail(e, "unsafe_lease")
+        end
+        if not withinDeadline() then return fail(e, "shutdown_deadline") end
+        e.handle, e.data, e.expiresAt = handle, record.data, lease.expiresAt
+        e.dueAt = math.min(now + interval, lease.expiresAt - margin - 1)
+        e.dirty, e.state = false, "active"
+        return if e.closing then "closing" else "ok"
+    end
+    local function healthy(e: Entry): number?
+        local now = safeNow()
+        if not now then fail(e, "clock_invalid"); return nil end
+        if now >= e.expiresAt - margin then fail(e, "lease_margin"); return nil end
+        if not withinDeadline() then fail(e, "shutdown_deadline"); return nil end
+        return now
+    end
+    local api = {}
+
+    -- One reservation per key, retained until an explicitly forgotten confirmed close.
+    -- A failed/uncertain key stays quarantined for this coordinator's lifetime.
+    function api.Open(key: string, owner: string, schemaVersion: number, defaults: {[any]: any}): string
+        if shuttingDown then return "shutdown" end
+        if not validKey(key) or not ownerValid(owner) or not integer(schemaVersion, 1) then return "invalid" end
+        if entries[key] then return "exists" end
+        if count >= capacity or inFlight >= concurrency then return "capacity" end
+        local valid, snapshot = copyData(defaults)
+        if not valid then return "invalid" end
+        if not safeNow() then return "clock_invalid" end
+        local e: Entry = {state = "opening", closing = false, busy = false, expiresAt = 0, dueAt = 0, dirty = false}
+        entries[key] = e
+        count += 1
+        reserve(e)
+        local ok, result = pcall(Session.Acquire, adapter, key, owner, guardedClock, ttl, schemaVersion, snapshot)
+        finish(e)
+        if not ok then return fail(e, "unknown") end
+        return adopt(key, e, result)
+    end
+
+    function api.Status(key: string): LifecycleStatus
+        local e = entries[key]
+        if not e then return {state = "missing", busy = false, dirty = false, expiresAt = 0} end
+        if e.state == "active" and not e.busy then healthy(e) end
+        local state = if e.closing and (e.state == "opening" or e.state == "active") then "closing" else e.state
+        return {state = state, reason = e.reason, busy = e.busy, dirty = e.dirty,
+            revision = if e.handle then e.handle.revision else nil, expiresAt = e.expiresAt}
+    end
+
+    function api.Get(key: string): (string, {[any]: any}?)
+        local e = entries[key]
+        if not e then return "missing", nil end
+        if e.closing or shuttingDown then return "closing", nil end
+        if e.busy then return "busy", nil end
+        if e.state ~= "active" or not healthy(e) then return "failed", nil end
+        local _, detached = copyData(e.data)
+        return "ok", detached
+    end
+    function api.Replace(key: string, data: {[any]: any}): string
+        local e = entries[key]
+        if not e then return "missing" end
+        if e.closing or shuttingDown then return "closing" end
+        if e.busy then return "busy" end
+        if e.state ~= "active" or not healthy(e) then return "failed" end
+        local valid, detached = copyData(data)
+        if not valid then return "invalid" end
+        e.data, e.dirty = detached, true
+        return "ok"
+    end
+    -- Immediate local admission stop, even while Acquire/Save is yielding.
+    -- A later Step releases only a confirmed, still-safe handle.
+    function api.RequestClose(key: string): string
+        local e = entries[key]
+        if not e then return "missing" end
+        if e.state == "closed" or e.state == "failed" then return e.state end
+        e.closing = true
+        return "closing"
+    end
+
+    -- Host calls periodically; at most one yielding write per key.
+    function api.Step(key: string): string
+        local e = entries[key]
+        if not e then return "missing" end
+        if e.busy then return "busy" end
+        if e.state ~= "active" then return e.state end
+        local now = healthy(e)
+        if not now then return "failed" end
+        if not e.closing and now < e.dueAt then return "idle" end
+        if inFlight >= concurrency then return "capacity" end
+        local handle = assert(e.handle)
+        local closing = e.closing
+        reserve(e)
+        local ok: boolean
+        local result: SessionResult
+        if closing then
+            ok, result = pcall(Session.Release, adapter, handle, guardedClock, assert(e.data))
+        elseif e.dirty then
+            ok, result = pcall(Session.Save, adapter, handle, guardedClock, ttl, assert(e.data))
+        else
+            ok, result = pcall(Session.Renew, adapter, handle, guardedClock, ttl)
+        end
+        finish(e)
+        if not ok then return fail(e, "unknown") end
+        if closing then
+            if result.status ~= "ok" or not result.record or result.record.lease ~= nil then
+                return fail(e, result.status == "ok" and "unknown" or result.status)
+            end
+            e.state, e.dirty, e.handle, e.data = "closed", false, nil, nil
+            return "closed"
+        end
+        -- Disconnect/shutdown during save cannot reopen local gameplay.
+        return adopt(key, e, result)
+    end
+
+    function api.Keys(): {string}
+        local keys = {}
+        for key in entries do table.insert(keys, key) end
+        table.sort(keys)
+        return keys
+    end
+    function api.Forget(key: string): boolean
+        local e = entries[key]
+        if not e or e.busy or e.state ~= "closed" then return false end
+        entries[key] = nil
+        count -= 1
+        return true
+    end
+
+    -- Non-yielding shutdown admission barrier. Host continues pumping Step
+    -- concurrently until the deadline, then reports unresolved keys.
+    function api.BeginShutdown(seconds: number): boolean
+        assert(integer(seconds, 0) and seconds <= 25, "Shutdown budget must be 0-25 seconds")
+        if shuttingDown then return false end
+        shuttingDown = true
+        local now = safeElapsed()
+        deadline = if now then now + seconds else 0
+        for _, e in entries do
+            if e.state == "opening" or e.state == "active" then e.closing = true end
+        end
+        return true
+    end
+    function api.ShutdownStatus(): {started: boolean, expired: boolean, complete: boolean, pending: {string}, failed: {string}}
+        local pending, failed = {}, {}
+        for _, key in api.Keys() do
+            local e = entries[key]
+            if e.state == "failed" then table.insert(failed, key)
+            elseif e.state ~= "closed" then table.insert(pending, key) end
+        end
+        return {started = shuttingDown, expired = shuttingDown and not withinDeadline(),
+            complete = shuttingDown and #pending == 0, pending = pending, failed = failed}
+    end
+    return table.freeze(api)
+end
+
+-- Diagnostic reads only. No handle reconstruction or mutation. Bounded attempts
+-- and elapsed budget; an already yielding backend call cannot be cancelled.
+function Lifecycle.InspectWithRetry(adapter: Adapter, key: string, attempts: number, elapsed: Clock,
+    budget: number, wait: (number) -> ()): (SessionResult, number)
+    assert(integer(attempts, 1) and attempts <= 5 and integer(budget, 1) and budget <= 60, "Invalid read retry budget")
+    assert(type(elapsed) == "function" and type(wait) == "function", "Clock and wait required")
+    local last = -1
+    local function readTime(): number?
+        local ok, n = pcall(elapsed)
+        if not ok or type(n) ~= "number" or n ~= n or n == math.huge or n < 0 or n < last then return nil end
+        last = n
+        return n
+    end
+    local start = readTime()
+    if not start then return sessionResult("deadline", nil), 0 end
+    local deadline = start + budget
+    for i = 1, attempts do
+        local now = readTime()
+        if not now or now >= deadline then return sessionResult("deadline", nil), i - 1 end
+        local result = Session.Inspect(adapter, key)
+        now = readTime()
+        if not now or now >= deadline then return sessionResult("deadline", nil), i end
+        if result.status ~= "read_failed" or i == attempts then return result, i end
+        local delay = math.min(2 ^ (i - 1), 8)
+        if now + delay >= deadline then return sessionResult("deadline", nil), i end
+        local ok = pcall(wait, delay)
+        if not ok then return sessionResult("read_failed", nil), i end
+    end
+    return sessionResult("read_failed", nil), attempts
+end
+
+Persistence.Lifecycle = table.freeze(Lifecycle)
+
 return Persistence
