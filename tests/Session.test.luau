@@ -86,6 +86,29 @@ assert(S.Acquire(adapter, "corrupt", "owner", clock, 30, 1, {}).status == "corru
 assert(S.Acquire(adapter, "invalid", "owner", clock, 3601, 1, {}).status == "invalid")
 assert(S.Acquire(adapter, "invalid", "owner", function() return 0/0 end, 30, 1, {}).status == "unknown")
 assert(records.invalid == nil)
+-- Atomic create-only acquisition protects the legacy synthetic live harness.
+local firstFresh = S.Acquire(adapter, "fresh-only", "owner", clock, 30, 1, {Coins = 100}, true)
+assert(firstFresh.status == "ok" and firstFresh.record)
+local freshHandle = assert(S.Handle("fresh-only", firstFresh.record))
+assert(S.Release(adapter, freshHandle, clock, {Coins = 70}).status == "ok")
+assert(S.Acquire(adapter, "fresh-only", "another", clock, 30, 1, {}, true).status == "exists")
+local preservedFresh = S.Inspect(adapter, "fresh-only")
+assert(preservedFresh.record and preservedFresh.record.revision == 2 and preservedFresh.record.data.Coins == 70)
+local racedRecord: any = nil
+local raceAdapter: P.Adapter = {
+    read = function(_key) return nil end, -- stale preflight
+    update = function(_key, transform)
+        assert(transform(nil) ~= nil) -- first callback sees absence
+        racedRecord = {format = "session-v1", revision = 5, schemaVersion = 1, data = {Coins = 70}}
+        local candidate = transform(racedRecord) -- another writer wins before replay
+        if candidate ~= nil then racedRecord = candidate end
+        return candidate
+    end,
+}
+assert(S.Inspect(raceAdapter, "fresh-only-race").status == "missing")
+assert(S.Acquire(raceAdapter, "fresh-only-race", "race-owner", clock, 30, 1, {}, true).status == "exists")
+assert(racedRecord.revision == 5 and racedRecord.data.Coins == 70 and racedRecord.lease == nil)
+print("[PASS] Create-only acquisition rejects existing records and callback replay races")
 print("All session fencing tests passed!")
 
 -- Mock Roblox method contract: metadata/IDs, uncached reads, cancellation replay.

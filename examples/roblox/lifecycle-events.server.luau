@@ -31,7 +31,8 @@ local function onAdded(player: Player)
     playerKeys[player] = key
     local opened = manager.Open(key, HttpService:GenerateGUID(false), 1, {Coins = 100})
     if opened == "ok" and playerKeys[player] == key and not stopping then
-        assert(manager.Replace(key, {Coins = 80}) == "ok")
+        local _, _, token = manager.Get(key)
+        assert(manager.Replace(key, {Coins = 80}, token) == "ok")
         print("[PASS] Lifecycle PlayerAdded opened synthetic record")
     elseif opened ~= "closing" then
         warn("Lifecycle demo admission did not complete:", opened)

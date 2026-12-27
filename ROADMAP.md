@@ -13,7 +13,7 @@ Baseline: [v0.4.0 experimental pre-release](https://github.com/Atif9988/Drayce-d
 - [x] Owner-operated memory-only lifecycle demo passed 2026-12-27 IST (CI 52124060783, artifact 17982221352); see docs/LIFECYCLE.md.
 - [x] Owner-operated local memory-only player-event example passed on 2026-12-27 IST; admission, autosave, disconnect and shutdown report (pending=0, failed=0).
 - [x] Owner-operated isolated live lifecycle logs passed 2026-12-27 IST: autosave, renewal, close/release and fresh-session uncached read (Coins=70, revision=4, no lease). Local source provenance not independently verified; see docs/LIFECYCLE_LIVE_TEST.md. No production claim.
-- [ ] Review safety and test results before release; owner approval for merge and separate publication.
+- [ ] Phase 7 independent audit identified admission capacity retention, stale detached edit and legacy harness freshness issues. Targeted fixes/regression tests added; CI, full audit report review and final Studio revalidation remain pending. Owner approval for merge and separate publication.
 
 ## Prior releases
 

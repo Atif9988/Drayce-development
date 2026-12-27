@@ -6,7 +6,7 @@ This is a low-level, server-only lease protocol, not a production player manager
 
 Use a new store or separate keys from v0.4. Every session-v1 record has format, revision, schemaVersion, data and optional lease {owner, fence, expiresAt}. A released record retains format and revision. Never remove/reset keys or write outside this protocol; that defeats fencing. Existing v0.4 plain keys are rejected and require a separately designed migration.
 
-- Acquire(adapter, key, owner, clock, ttl, schemaVersion, defaults): atomically acquires absent/released/expired key; defaults only on absent key. A currently active lease (even same owner) is busy. Different schema is schema_conflict.
+- Acquire(adapter, key, owner, clock, ttl, schemaVersion, defaults, createOnly?): atomically acquires absent/released/expired key; defaults only on absent key. A currently active lease (even same owner) is busy. Different schema is schema_conflict. Optional createOnly=true atomically rejects any existing record with exists, including on callback replay; useful for fresh synthetic tests.
 - Handle(key, record): frozen key, owner, fence, revision and schema. Call only with a confirmed result of YOUR own successful Acquire/Save/Renew. This helper is not an authorization mechanism; never use Inspect to construct ownership. Bind each handle to its original adapter and key. Generate a fresh unique owner ID per acquisition (e.g. server-side HttpService:GenerateGUID(false)).
 - Save(adapter, handle, clock, ttl, data): conditional data write and renewal; exact owner, fence, revision, schema and live lease required. Renew uses stored data. Release saves a final snapshot and clears the lease in one conditional write.
 - Inspect(adapter, key): uncached diagnostic snapshot; not an ownership proof.
@@ -14,7 +14,7 @@ Use a new store or separate keys from v0.4. Every session-v1 record has format, 
 
 Clock must supply trusted integer Unix seconds, such as os.time, non-yielding. TTL is 1–3600 seconds; use a practical margin and renew well before expiry. Clock skew and delays can permit premature takeover or late renewal; fencing protects the stored key against stale writes after takeover, not real-world exclusive execution. Do not treat the lease as protection for purchases or external side effects. Serialize all operations per key, stop gameplay when ownership is uncertain, never extend a local lease based solely on an attempted save.
 
-Statuses: ok, busy, conflict, lost, schema_conflict, corrupt, invalid, exhausted, missing, read_failed, unknown. On unknown or lost/conflict, stop issuing mutations using that handle. An uncached inspection can show current data but cannot establish that an uncertain request is finished or safe to retry. Do not rebuild ownership from inspection or retry writes automatically. Allow the lease to expire and reacquire with a fresh owner after resolving business intent. There is no guarantee that a lost response did not commit.
+Statuses: ok, exists, busy, conflict, lost, schema_conflict, corrupt, invalid, exhausted, missing, read_failed, unknown. On unknown or lost/conflict, stop issuing mutations using that handle. An uncached inspection can show current data but cannot establish that an uncertain request is finished or safe to retry. Do not rebuild ownership from inspection or retry writes automatically. Allow the lease to expire and reacquire with a fresh owner after resolving business intent. There is no guarantee that a lost response did not commit.
 
 ## Roblox adapter
 

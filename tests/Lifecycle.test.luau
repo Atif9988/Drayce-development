@@ -3,6 +3,10 @@ local P = require("../src/Utilities/Persistence")
 local L = P.Lifecycle
 -- The mock contains dynamic backend payloads. Read afresh after each yielding operation.
 local function stored(records: {[string]: any}, key: string): any return records[key] end
+local function replaceLatest(manager: any, key: string, data: {[any]: any}): string
+    local _, _, token = manager.Get(key)
+    return manager.Replace(key, data, token)
+end
 
 local function fixture(capacity: number?, concurrency: number?)
     local raw: {[string]: any} = {}
@@ -42,9 +46,9 @@ data.Coins = 0
 local _, again = m.Get("p")
 assert(again and again.Coins == 100)
 local cycle: any = {}; cycle.self = cycle
-assert(m.Replace("p", cycle) == "invalid" and not m.Status("p").dirty)
+assert(replaceLatest(m, "p", cycle) == "invalid" and not m.Status("p").dirty)
 local change = {Coins = 80}
-assert(m.Replace("p", change) == "ok")
+assert(replaceLatest(m, "p", change) == "ok")
 change.Coins = 0
 assert(m.Step("p") == "idle" and s.writes == 1)
 s.now = 110
@@ -53,9 +57,9 @@ assert(not m.Status("p").dirty)
 s.now = 120
 assert(m.Step("p") == "ok" and stored(raw, "p").revision == 3 and stored(raw, "p").data.Coins == 80)
 assert(stored(raw, "p").lease.expiresAt == 150)
-assert(m.Replace("p", {Coins = 70}) == "ok")
+assert(replaceLatest(m, "p", {Coins = 70}) == "ok")
 assert(m.RequestClose("p") == "closing")
-assert(m.Replace("p", {}) == "closing" and m.Get("p") == "closing")
+assert(replaceLatest(m, "p", {}) == "closing" and m.Get("p") == "closing")
 assert(m.Step("p") == "closed" and stored(raw, "p").revision == 4 and stored(raw, "p").data.Coins == 70 and stored(raw, "p").lease == nil)
 assert(m.Step("p") == "closed" and s.writes == 4)
 assert(m.Forget("p"))
@@ -84,13 +88,13 @@ assert(n.Step("p") == "closed" and stored(nr, "p").lease == nil and stored(nr, "
 -- Disconnect during a committed but unacknowledged save; serialize final release.
 local q, _, qr, qs = fixture()
 assert(q.Open("p", "A", 1, {Coins = 100}) == "ok")
-assert(q.Replace("p", {Coins = 50}) == "ok")
+assert(replaceLatest(q, "p", {Coins = 50}) == "ok")
 qs.now = 110; qs.mode = "yield_after"
 local saveResult = ""
 local saving = coroutine.create(function() saveResult = q.Step("p") end)
 assert(coroutine.resume(saving))
 assert(coroutine.status(saving) == "suspended" and stored(qr, "p").data.Coins == 50)
-assert(q.Step("p") == "busy" and q.Replace("p", {}) == "busy")
+assert(q.Step("p") == "busy" and replaceLatest(q, "p", {}) == "busy")
 assert(q.RequestClose("p") == "closing")
 qs.mode = ""
 assert(coroutine.resume(saving))
@@ -115,7 +119,7 @@ assert(y.Open("q", "B", 1, {}) == "clock_invalid" and ys.writes == 1)
 for _, mode in {"before", "after"} do
     local z, _, zr, zs = fixture()
     assert(z.Open("p", "A", 1, {Coins = 100}) == "ok")
-    assert(z.Replace("p", {Coins = 60}) == "ok")
+    assert(replaceLatest(z, "p", {Coins = 60}) == "ok")
     zs.now = 110; zs.mode = mode
     assert(z.Step("p") == "failed" and z.Status("p").reason == "unknown")
     assert(stored(zr, "p").data.Coins == (if mode == "after" then 60 else 100))
@@ -203,4 +207,73 @@ assert(table.remove(jobs, 1))()
 assert(ps.writes == 4 and pump.ShutdownStatus().expired)
 assert(pump.Pump(dispatch) == 0)
 print("[PASS] Lifecycle bounded dispatch and late shutdown callback")
+-- Confirmed rejection frees capacity, even when close was requested mid-open.
+local cap, ca, cr, cs = fixture(1, 1)
+local function capClock() return cs.now end
+for i = 1, 4 do
+    local key = "busy-" .. i
+    assert(P.Session.Acquire(ca, key, "external", capClock, 30, 1, {}).status == "ok")
+    assert(cap.Open(key, "local-" .. i, 1, {}) == "busy")
+    assert(cap.Status(key).state == "missing" and #cap.Keys() == 0)
+end
+assert(cap.Open("unrelated", "local", 1, {}) == "ok")
+assert(cap.RequestClose("unrelated") == "closing" and cap.Step("unrelated") == "closed")
+assert(cap.Forget("unrelated"))
+cs.now = 130
+assert(cap.Open("busy-1", "local-fresh", 1, {}) == "ok")
+assert(cap.RequestClose("busy-1") == "closing" and cap.Step("busy-1") == "closed")
+assert(cap.Forget("busy-1"))
+cr.bad = {bad = true}
+assert(cap.Open("bad", "local-bad", 1, {}) == "corrupt")
+assert(#cap.Keys() == 0)
+assert(P.Session.Acquire(ca, "other", "external", capClock, 30, 2, {}).status == "ok")
+assert(cap.Open("other", "local-other", 1, {}) == "schema_conflict")
+assert(#cap.Keys() == 0)
+assert(P.Session.Acquire(ca, "busy-close", "external", capClock, 30, 1, {}).status == "ok")
+cs.mode = "yield_before"
+local rejection = ""
+local blocked = coroutine.create(function() rejection = cap.Open("busy-close", "attempt", 1, {}) end)
+assert(coroutine.resume(blocked))
+assert(cap.RequestClose("busy-close") == "closing")
+assert(cap.BeginShutdown(20))
+cs.mode = ""
+assert(coroutine.resume(blocked))
+assert(rejection == "busy" and #cap.Keys() == 0 and cap.ShutdownStatus().complete)
+-- An uncertain acquisition still occupies a quarantined slot.
+local u, _, _, us = fixture(1, 1)
+us.mode = "after"
+assert(u.Open("unknown-open", "owner", 1, {}) == "failed")
+us.mode = ""
+assert(u.Status("unknown-open").reason == "unknown" and not u.Forget("unknown-open"))
+assert(u.Open("unrelated", "owner2", 1, {}) == "capacity")
+print("[PASS] Confirmed admission rejection frees slots; unknown acquisition quarantined")
+
+-- Two detached edits from the same snapshot cannot silently overwrite each other.
+local edits, _, er, es = fixture()
+assert(edits.Open("p", "owner", 1, {Coins = 100, Gems = 0}) == "ok")
+local _, da, ta = edits.Get("p")
+local _, db, tb = edits.Get("p")
+assert(da and db and ta and tb and ta == tb)
+da.Coins = 80
+db.Gems = 2
+assert(edits.Replace("p", da, ta) == "ok")
+assert(edits.Replace("p", db, tb) == "conflict")
+assert(edits.Replace("p", db, nil) == "conflict")
+local _, merged, freshToken = edits.Get("p")
+assert(merged and freshToken and merged.Coins == 80 and merged.Gems == 0)
+merged.Gems = 2
+assert(edits.Replace("p", merged, freshToken) == "ok")
+es.now = 110
+assert(edits.Step("p") == "ok")
+assert(stored(er, "p").data.Coins == 80 and stored(er, "p").data.Gems == 2)
+local _, beforeClose, oldToken = edits.Get("p")
+assert(beforeClose and oldToken)
+assert(edits.RequestClose("p") == "closing" and edits.Step("p") == "closed" and edits.Forget("p"))
+assert(edits.Open("p", "new-owner", 1, {}) == "ok")
+assert(edits.Replace("p", beforeClose, oldToken) == "conflict")
+assert(edits.Open("other", "other-owner", 1, {}) == "ok")
+local _, otherData, otherToken = edits.Get("other")
+assert(otherData and otherToken)
+assert(edits.Replace("p", otherData, otherToken) == "conflict")
+print("[PASS] Snapshot edit conflicts and stale tokens across reopen/key rejected")
 print("All lifecycle tests passed!")

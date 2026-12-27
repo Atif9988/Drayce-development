@@ -257,16 +257,17 @@ function Session.Inspect(adapter: Adapter, key: string): SessionResult
 end
 
 -- Caller generates a fresh unique owner ID for every acquisition attempt.
-function Session.Acquire(adapter: Adapter, key: string, owner: string, clock: Clock, ttl: number, schemaVersion: number, defaults: {[any]: any}): SessionResult
+function Session.Acquire(adapter: Adapter, key: string, owner: string, clock: Clock, ttl: number, schemaVersion: number, defaults: {[any]: any}, createOnly: boolean?): SessionResult
     checkAdapter(adapter)
     if not validKey(key) or not ownerValid(owner) or type(clock) ~= "function" or not ttlValid(ttl)
-        or not integer(schemaVersion, 1) then return sessionResult("invalid", nil) end
+        or not integer(schemaVersion, 1) or (createOnly ~= nil and type(createOnly) ~= "boolean") then return sessionResult("invalid", nil) end
     local valid, snapshot = copyData(defaults)
     if not valid then return sessionResult("invalid", nil) end
     return sessionUpdate(adapter, key, function(raw)
         local now = nowSeconds(clock)
         local old: SessionRecord? = nil
         if raw ~= nil then
+            if createOnly then return "exists", nil end
             old = decodeSession(raw)
             if not old then return "corrupt", nil end
             if old.schemaVersion ~= schemaVersion then return "schema_conflict", nil end
@@ -374,7 +375,14 @@ export type LifecycleConfig = {
     ttl: number, safetyMargin: number, saveInterval: number,
     maxEntries: number, maxInFlight: number,
 }
+-- Opaque identity, not a persisted revision or authorization credential.
+export type SnapshotToken = {read marker: boolean}
+local function newSnapshotToken(): SnapshotToken
+    return table.freeze({marker = true})
+end
+
 type Entry = {
+    token: SnapshotToken,
     state: string, reason: string?, closing: boolean, busy: boolean,
     handle: Handle?, data: {[any]: any}?, expiresAt: number, dueAt: number, dirty: boolean,
 }
@@ -472,8 +480,8 @@ function Lifecycle.new(config: LifecycleConfig)
     end
     local api = {}
 
-    -- One reservation per key, retained until an explicitly forgotten confirmed close.
-    -- A failed/uncertain key stays quarantined for this coordinator's lifetime.
+    -- Confirmed rejection during admission releases its reservation; uncertain
+    -- acquisition or failure after ownership is quarantined for this coordinator.
     function api.Open(key: string, owner: string, schemaVersion: number, defaults: {[any]: any}): string
         if shuttingDown then return "shutdown" end
         if not validKey(key) or not ownerValid(owner) or not integer(schemaVersion, 1) then return "invalid" end
@@ -482,13 +490,20 @@ function Lifecycle.new(config: LifecycleConfig)
         local valid, snapshot = copyData(defaults)
         if not valid then return "invalid" end
         if not safeNow() then return "clock_invalid" end
-        local e: Entry = {state = "opening", closing = false, busy = false, expiresAt = 0, dueAt = 0, dirty = false}
+        local e: Entry = {token = newSnapshotToken(), state = "opening", closing = false, busy = false, expiresAt = 0, dueAt = 0, dirty = false}
         entries[key] = e
         count += 1
         reserve(e)
         local ok, result = pcall(Session.Acquire, adapter, key, owner, guardedClock, ttl, schemaVersion, snapshot)
         finish(e)
         if not ok then return fail(e, "unknown") end
+        -- A confirmed no-write rejection is not an owned or uncertain session.
+        if result.record == nil and (result.status == "busy" or result.status == "schema_conflict"
+            or result.status == "corrupt" or result.status == "invalid" or result.status == "exhausted") then
+            entries[key] = nil
+            count -= 1
+            return result.status
+        end
         return adopt(key, e, result)
     end
 
@@ -501,24 +516,27 @@ function Lifecycle.new(config: LifecycleConfig)
             revision = if e.handle then e.handle.revision else nil, expiresAt = e.expiresAt}
     end
 
-    function api.Get(key: string): (string, {[any]: any}?)
+    function api.Get(key: string): (string, {[any]: any}?, SnapshotToken?)
         local e = entries[key]
-        if not e then return "missing", nil end
-        if e.closing or shuttingDown then return "closing", nil end
-        if e.busy then return "busy", nil end
-        if e.state ~= "active" or not healthy(e) then return "failed", nil end
+        if not e then return "missing", nil, nil end
+        if e.closing or shuttingDown then return "closing", nil, nil end
+        if e.busy then return "busy", nil, nil end
+        if e.state ~= "active" or not healthy(e) then return "failed", nil, nil end
         local _, detached = copyData(e.data)
-        return "ok", detached
+        return "ok", detached, e.token
     end
-    function api.Replace(key: string, data: {[any]: any}): string
+    function api.Replace(key: string, data: {[any]: any}, expected: SnapshotToken?): string
         local e = entries[key]
         if not e then return "missing" end
         if e.closing or shuttingDown then return "closing" end
         if e.busy then return "busy" end
         if e.state ~= "active" or not healthy(e) then return "failed" end
+        -- Both state validation and replacement are non-yielding. A caller
+        -- must submit the token from the snapshot used to derive this edit.
+        if expected == nil or expected ~= e.token then return "conflict" end
         local valid, detached = copyData(data)
         if not valid then return "invalid" end
-        e.data, e.dirty = detached, true
+        e.data, e.dirty, e.token = detached, true, newSnapshotToken()
         return "ok"
     end
     -- Immediate local admission stop, even while Acquire/Save is yielding.

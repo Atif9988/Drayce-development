@@ -22,3 +22,5 @@ Owner-provided Studio server Output screenshots for the separate sandbox built b
 - Fresh Play-session read: persisted Coins=70 and revision=5, persisted metadata, and the read phase pass.
 
 Both outputs showed the same test ID and universe/place IDs; private experience identifiers are intentionally omitted from public documentation. The exact Studio build, local file hash, and API settings/privacy were not independently verified. This is evidence of a live single-server integration test, not independent-server contention, user-ID association, production reliability or full server shutdown recovery. The sandbox should have Studio API access disabled when testing ends. No test keys were removed by the harness.
+
+Phase 7 hardening: the first session acquisition uses createOnly=true, so the atomic update rejects a reused synthetic record even if preflight read was stale or a callback is replayed. The earlier owner-operated live evidence predates this change.

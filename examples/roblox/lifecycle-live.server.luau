@@ -76,7 +76,8 @@ local function onAdded(p: Player)
         return
     end
     fresh = false
-    if manager.Replace(key, {Coins = 80, stage = "autosaved"}) ~= "ok" then
+    local _, _, token = manager.Get(key)
+    if manager.Replace(key, {Coins = 80, stage = "autosaved"}, token) ~= "ok" then
         stopOnFailure("initial change rejected")
         return
     end
@@ -94,7 +95,8 @@ local function prepareClose()
     -- Only prepare final data after autosave and renewal, with no in-flight write.
     -- A race is a test failure, not a reason to retry or fake success.
     local status = manager.Status(key)
-    if status.state ~= "active" or status.busy or manager.Replace(key, {Coins = 70, stage = "final"}) ~= "ok" then
+    local _, _, token = manager.Get(key)
+    if status.state ~= "active" or status.busy or manager.Replace(key, {Coins = 70, stage = "final"}, token) ~= "ok" then
         stopOnFailure("final snapshot not safely admitted")
         manager.RequestClose(key)
         return

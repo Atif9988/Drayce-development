@@ -35,7 +35,7 @@ print("Drayce live test", PHASE, TEST_ID, "Universe", game.GameId, "Place", game
 if PHASE == "write" then
     requireStatus(S.Inspect(adapter, key), "missing", "fresh session key")
     assert(store:GetAsync(metadataKey, options) == nil, "Metadata key exists; use a fresh TEST_ID")
-    local a = requireStatus(S.Acquire(adapter, key, newOwner(), os.time, ttl, 1, {Coins = 100}), "ok", "acquire")
+    local a = requireStatus(S.Acquire(adapter, key, newOwner(), os.time, ttl, 1, {Coins = 100}, true), "ok", "acquire")
     local h1 = assert(S.Handle(key, a))
     requireStatus(S.Acquire(adapter, key, newOwner(), os.time, ttl, 1, {}), "busy", "active lease cancellation")
     local afterCancel = requireStatus(S.Inspect(adapter, key), "ok", "inspect cancellation")
