@@ -6,8 +6,8 @@ Baseline: [v0.5.0 experimental pre-release](https://github.com/Atif9988/Drayce-d
 
 - [x] Independent audit and twelve reported fixes; full report and code changes reviewed.
 - [x] Eleven standalone suites and both isolated CI jobs passed at audit commit 9e0a85a; no Luau analyzer warnings.
-- [x] Update version metadata and release documentation; candidate CI pending.
-- [ ] Verify candidate CI and file hashes; targeted live session/lifecycle revalidation using matching package and fresh synthetic IDs. Contention harness changes covered by deterministic regressions; any further live contention testing is separate.
+- [x] Updated version metadata and release documentation; candidate CI 52175574278 passed both jobs.
+- [x] Targeted owner-operated live session write and restart read passed 2026-12-28 IST. Repeated live lifecycle/contention tests deferred at owner direction (deterministic regressions and reported local Studio audit retained as evidence). Candidate CI-generated hashes recorded; final downloaded release-file comparison remains pending.
 - [ ] Explicit merge approval, main CI, tag and asset verification, and separate experimental publication approval.
 
 ## v0.5.0 — DataStore integration and session safety (published)
