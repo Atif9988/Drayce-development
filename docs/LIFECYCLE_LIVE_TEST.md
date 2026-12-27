@@ -1,6 +1,6 @@
 # Guarded isolated live lifecycle test
 
-Owner-operated live write and fresh-session read passed on 2026-12-27 IST; see evidence below. Separate test artifact, unarmed by default. No real player IDs, purchases, production data or deletion. Existing Session and Lifecycle APIs unchanged.
+Owner-operated live write and fresh-session read passed on 2026-12-27 IST and again after Phase 7 remediation on 2026-12-28 IST; see evidence below. Separate test artifact, unarmed by default. No real player IDs, purchases, production data or deletion. The session-v1 format is unchanged; the candidate uses the Phase 7 snapshot-token lifecycle API.
 
 ## Procedure
 
@@ -15,3 +15,7 @@ Any failure, timeout or ambiguous outcome: stop, preserve evidence, do not resta
 ## Recorded live evidence
 
 Owner-provided Studio logs on 2026-12-27 IST confirm live acquisition at 20:44:55, autosave Coins=80/revision=2 at 20:45:07, renewal revision=3 at 20:45:18, PlayerRemoving and final snapshot at 20:45:23, closed/pending=0/failed=0 at 20:45:24, and fresh Play-session uncached read Coins=70/revision=4/no lease at 20:46:37. Reference [CI 52126206538](https://github.com/Atif9988/Drayce-development/actions/runs/52126206538), artifact 17982618247, commit `1431a03bcabd7fb712f6c492cf77807f6817594b`. Initial run failed before acquisition with missing Lifecycle export; owner used Codex to troubleshoot the local sandbox and reran with a fresh synthetic test ID. Exact local repair, source hash and Studio version were not independently verified; successful logs are consistent with the reference harness, not proof of byte-identical local code. Hosted-server behavior, crash recovery, real-player privacy association and production readiness remain unverified.
+
+## Phase 7 candidate live revalidation — 2026-12-28 IST
+
+Owner-provided Studio server Output on 2026-12-28 IST shows final candidate live lifecycle acquisition at 02:28:06.840, autosave Coins=80/revision=2 at 02:28:18.257, renewal revision=3 at 02:28:29.306, final snapshot and close requested at 02:28:34.286, and write passed with pending=0, failed=0, state=closed at 02:28:35.391. Fresh Play-session read at 02:30:19.640 confirmed Coins=70, revision=4, no lease and read passed. Candidate CI 52132075404, lifecycle live artifact 17985501163, source commit `e445d0d92a2225ceee54a765b25ab8b87abba4bb`; matching package imported from the session artifact by owner. The older LiveTest read-only script also ran during write and final read (separate store/key, no mutation). An intervening read attempt logged only LiveTest and is not counted as lifecycle evidence. This configuration deviation is recorded; the lifecycle assertions and fresh read independently passed. Exact imported source hashes, executed bytes, Studio version and access settings not independently verified. No hosted-server, crash recovery or production readiness claim.

@@ -30,6 +30,8 @@ This file records meaningful changes by version. Publication status and release 
 
 - Updated candidate live session write and restart read passed 2026-12-28 IST (Coins=70, revision=5, metadata preserved).
 
+- Updated candidate isolated live lifecycle write and fresh-session read passed 2026-12-28 IST (Coins=70, revision=4, no lease, zero pending/failed). Older read-only LiveTest also ran on a separate record; see documented deviation and limitations.
+
 ### Fixed (Phase 7 audit)
 - Confirmed no-write lifecycle admission rejection releases capacity; uncertain acquisitions remain quarantined.
 - Require a matching local snapshot token for Replace to reject stale detached edits; update all development examples. This intentionally changes the unreleased lifecycle API.
