@@ -13,8 +13,9 @@ Baseline: [v0.4.0 experimental pre-release](https://github.com/Atif9988/Drayce-d
 - [x] Owner-operated memory-only lifecycle demo passed 2026-12-27 IST (CI 52124060783, artifact 17982221352); see docs/LIFECYCLE.md.
 - [x] Owner-operated local memory-only player-event example passed on 2026-12-27 IST; admission, autosave, disconnect and shutdown report (pending=0, failed=0).
 - [x] Owner-operated isolated live lifecycle logs passed 2026-12-27 IST: autosave, renewal, close/release and fresh-session uncached read (Coins=70, revision=4, no lease). Local source provenance not independently verified; see docs/LIFECYCLE_LIVE_TEST.md. No production claim.
-- [x] Phase 7 audit findings F1–F3 addressed and regression-tested (CI 52131424931). Full audit reviewed: F4 Wally isolation, F5 plain payload confirmation, F6 sizing guidance and F7 documentation/manifest remediation implemented; final CI pending.
-- [ ] Verify isolated build jobs and final artifact checksums; revalidate final candidate in Studio. Defer persistence workload benchmarks and hosted production qualification. Owner approval for merge and separate publication.
+- [x] Phase 7 audit findings F1–F3 addressed and regression-tested (CI 52131424931). Full audit reviewed: F4 Wally isolation, F5 plain payload confirmation, F6 sizing guidance and F7 documentation/manifest remediation implemented; both isolated CI jobs passed (52132075404).
+- [x] Final candidate regular memory-only Studio demo passed 2026-12-27 IST, including all four lifecycle checks. Both build jobs passed; checksum manifest generated and checked in CI.
+- [ ] Verify downloaded candidate checksums and revalidate changed live/event harnesses with matching package. Defer persistence workload benchmarks and hosted production qualification. Owner approval for merge and separate publication.
 
 ## Prior releases
 

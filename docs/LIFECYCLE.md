@@ -1,6 +1,6 @@
 # Lifecycle coordinator (experimental v0.5.0)
 
-The low-level Session API and stored session-v1 format are unchanged. The Lifecycle API is a host-driven coordinator, not a complete player data service. It has no background tasks of its own. Do not deploy for production player records.
+The stored session-v1 format is unchanged; the low-level Session.Acquire API adds an optional create-only flag. Existing calls remain compatible. The Lifecycle API is a host-driven coordinator, not a complete player data service. It has no background tasks of its own. Do not deploy for production player records.
 
 ## Configuration and API
 
@@ -66,3 +66,7 @@ if status == "ok" and data and token then
     -- Check changed before acknowledging this local edit; not a durable save.
 end
 ```
+
+### Phase 7 candidate mock verification
+
+Owner-provided Studio Output on 2026-12-27 IST at 21:17:53 confirms all four final candidate memory-only demos passed: package, plain persistence, session fencing and lifecycle (autosave/renewal, disconnect/release, uncertain-write quarantine, shutdown). Candidate [CI 52132075404](https://github.com/Atif9988/Drayce-development/actions/runs/52132075404), artifact 17985146673, commit `e445d0d92a2225ceee54a765b25ab8b87abba4bb`. A later built-in Studio StartPage SSL request failure was unrelated to the completed mock tests. Local downloaded file hashes and exact Studio version have not yet been verified. Earlier live evidence predates Phase 7 changes; no claim of live revalidation of this candidate.

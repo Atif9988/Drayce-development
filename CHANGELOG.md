@@ -24,6 +24,8 @@ This file records meaningful changes by version. Publication status and release 
 - Owner-operated local memory-only player-event test passed on 2026-12-27 IST, including admission, autosave, disconnect and shutdown reporting (pending=0, failed=0).
 - Owner-operated guarded live lifecycle write and fresh-session read passed on 2026-12-27 IST (Coins=70, revision=4, no lease; zero pending/failed sessions). Initial local missing-export error resolved through owner-directed troubleshooting; exact local repair/source provenance not independently verified.
 
+- Final Phase 7 candidate regular memory-only Studio demo passed 2026-12-27 IST (CI 52132075404); earlier live tests are not final-candidate live revalidation.
+
 ### Fixed (Phase 7 audit)
 - Confirmed no-write lifecycle admission rejection releases capacity; uncertain acquisitions remain quarantined.
 - Require a matching local snapshot token for Replace to reject stale detached edits; update all development examples. This intentionally changes the unreleased lifecycle API.
