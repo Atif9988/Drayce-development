@@ -19,6 +19,8 @@ This file records meaningful changes by version. Publication status and release 
 - Isolated live DataStore write and fresh Play-session read passed on 2026-12-27 IST, including Coins=70, revision=5 and metadata persistence. Expiry was simulated in that test.
 - Owner-operated two-role live contention passed on 2026-12-27 IST, including actual expiry, higher fence acquisition, rejected stale write and final Coins=70/revision=5/no lease. Separate Studio instances reported; process identity not independently verified.
 
+- Owner-operated memory-only lifecycle demo passed 2026-12-27 IST, including all four lifecycle checks; actual player-event and live lifecycle verification remain pending.
+
 ### Safety
 - Session keys use a separate format; v0.4 plain-record methods must not be mixed with session keys. Lifecycle is experimental and host-driven; live lifecycle, hosted-server testing, independent process identity and production readiness remain unverified.
 
