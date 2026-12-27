@@ -1,8 +1,16 @@
 # Development roadmap
 
-Baseline: [v0.4.0 experimental pre-release](https://github.com/Atif9988/Drayce-development/releases/tag/v0.4.0), commit `c7cdbda2683110f0df1addbf88f83b542354a42a`; both attached assets confirmed. v0.3.0 remains latest regular release.
+Baseline: [v0.5.0 experimental pre-release](https://github.com/Atif9988/Drayce-development/releases/tag/v0.5.0), published 2026-12-28 IST, tag commit `b83d5617ebe1e302023bb28a0c6902119029ff51`; three release assets confirmed. v0.3.0 remains latest regular release.
 
-## v0.5.0 — DataStore integration and session safety
+## v0.5.1 — Reliability and safety patch (unreleased)
+
+- [x] Independent audit and twelve reported fixes; full report and code changes reviewed.
+- [x] Eleven standalone suites and both isolated CI jobs passed at audit commit 9e0a85a; no Luau analyzer warnings.
+- [x] Update version metadata and release documentation; candidate CI pending.
+- [ ] Verify candidate CI and file hashes; targeted live session/lifecycle revalidation using matching package and fresh synthetic IDs. Contention harness changes covered by deterministic regressions; any further live contention testing is separate.
+- [ ] Explicit merge approval, main CI, tag and asset verification, and separate experimental publication approval.
+
+## v0.5.0 — DataStore integration and session safety (published)
 
 - [x] Verify session-v1 atomic ownership, expiry takeover, stale fences, replay, revision conflicts, detached snapshots, uncertain outcomes and release against deterministic tests.
 - [x] Verify injected Roblox DataStore method adapter contract and metadata preservation with mocks.
@@ -20,7 +28,7 @@ Baseline: [v0.4.0 experimental pre-release](https://github.com/Atif9988/Drayce-d
 - [x] Updated candidate live session write and fresh read passed 2026-12-28 IST, including metadata; atomic freshness race separately covered by CI.
 - [x] Updated candidate live lifecycle write and fresh read passed 2026-12-28 IST: Coins=70, revision=4, no lease; pending=0, failed=0. See documented test configuration deviation and limitations.
 - [x] Complete experimental candidate audit remediation, regression testing, artifact checksum comparison and planned Studio verification. Persistence workload benchmarking and hosted production qualification deferred.
-- [ ] Owner approval for merge, main CI verification, tag-bound artifact integrity checks and separate pre-release publication.
+- [x] Owner approved merge; main CI 52171116800 passed, tag and uploaded file hashes verified, experimental pre-release published 2026-12-28 IST.
 
 ## Prior releases
 

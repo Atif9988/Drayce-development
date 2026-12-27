@@ -29,7 +29,7 @@ An independent open-source Roblox and Luau development toolkit focused on reusab
 
 ## Installation
 
-For Roblox release builds, check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for the importable model and demo place, or build locally using [Packaging](docs/PACKAGING.md). The package is not published on Wally. v0.4.0 adds an experimental persistence module. v0.5.0 development introduces experimental session fencing and an injected Roblox DataStore adapter. The owner-operated v0.4.0 persistence and v0.5.0 session memory-only demos passed; a limited isolated live DataStore write/read test also passed. Owner-operated live two-role contention also passed with real expiry and stale-owner rejection. The experimental lifecycle coordinator adds bounded scheduling, autosave, renewal, disconnect and shutdown primitives. Owner-operated isolated live lifecycle logs passed autosave, renewal, close and fresh-session persistence verification. The Phase 7 audited candidate passed all ten standalone suites, both isolated CI jobs, the memory-only Studio demo, local player events, and updated isolated live session/lifecycle write and read tests; see the [roadmap](ROADMAP.md) and linked evidence. Experimental publication remains subject to release approval. Exact local source provenance, independent process identity, hosted-server behavior and production readiness are not verified. See its safety boundaries before use.
+For Roblox release builds, check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for the importable model and demo place, or build locally using [Packaging](docs/PACKAGING.md). The package is not published on Wally. v0.4.0 adds an experimental persistence module. [v0.5.0 experimental pre-release](https://github.com/Atif9988/Drayce-development/releases/tag/v0.5.0) introduces experimental session fencing and an injected Roblox DataStore adapter. The owner-operated v0.4.0 persistence and v0.5.0 session memory-only demos passed; a limited isolated live DataStore write/read test also passed. Owner-operated live two-role contention also passed with real expiry and stale-owner rejection. The experimental lifecycle coordinator adds bounded scheduling, autosave, renewal, disconnect and shutdown primitives. Owner-operated isolated live lifecycle logs passed autosave, renewal, close and fresh-session persistence verification. The Phase 7 audited candidate passed all ten standalone suites, both isolated CI jobs, the memory-only Studio demo, local player events, and updated isolated live session/lifecycle write and read tests; see the [roadmap](ROADMAP.md) and linked evidence. v0.5.1 is an unreleased reliability patch addressing migration conflicts, lifecycle cleanup, revision limits, resource accounting, fractional refills and package verification. Its audit and standalone regression tests passed; targeted live revalidation is pending. Exact local source provenance, independent process identity, hosted-server behavior and production readiness are not verified. See its safety boundaries before use.
 
 ### Manual installation
 
@@ -98,7 +98,8 @@ The published v0.2.0 expanded test coverage and API documentation. v0.3.0 adds p
 - [x] Static type verification
 - [x] Roblox Studio smoke testing
 - [x] Experimental persistence foundation (v0.4.0; mock-tested only)
-- [x] Experimental session ownership and limited live DataStore tests (v0.5.0 development)
+- [x] Experimental session ownership and limited live DataStore tests (v0.5.0; experimental pre-release)
+- [ ] v0.5.1 reliability patch release
 - [ ] Production player lifecycle
 - [x] Expanded API documentation
 - [x] Reproducible benchmark harness

@@ -1,4 +1,4 @@
-# Session safety (experimental v0.5.0)
+# Session safety (experimental v0.5.x)
 
 This is a low-level, server-only lease protocol, not a production player manager. The low-level Session API has no scheduler, write retries or player connections; the separate experimental [Lifecycle coordinator](LIFECYCLE.md) provides host-driven scheduling. Limited live write/read and owner-operated two-role contention tests have passed. Do not use it for production data.
 

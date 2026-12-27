@@ -1,8 +1,8 @@
-# Isolated live DataStore integration test (v0.5.0)
+# Isolated live DataStore integration test (v0.5.x)
 
 This separate place is disabled by default and is **not** the normal demo. Do not open it inside an existing experience or publish over an existing game. No real player data, public access, credentials or Open Cloud key required.
 
-1. Download and extract the separate CI artifact drayce-v0.5.0-live-test. Open DrayceDataStoreSandbox.rbxlx in Studio.
+1. Download and extract the separate CI artifact drayce-v0.5.1-live-test. Open DrayceDataStoreSandbox.rbxlx in Studio.
 2. Publish as a **new private experience**, not another place in an existing universe. Name it Drayce DataStore Sandbox. Check that the new experience is private.
 3. In Studio's edit-mode Command Bar, run `print(game.GameId, game.PlaceId)`. Both must be nonzero. Open ServerScriptService > LiveTest and set EXPECTED_UNIVERSE_ID and EXPECTED_PLACE_ID to those exact values. Set TEST_ID to a unique 8–24 character alphanumeric/hyphen/underscore value. Keep PHASE = "write".
 4. Only in this new experience, open Game Settings > Security and enable Studio Access to API Services. Save.

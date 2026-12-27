@@ -12,6 +12,12 @@ This file records meaningful changes by version. Publication status and release 
 - ResourceManager rejects malformed costs before any deduction and skips zero-cost entries without creating balances.
 - Contention checks sample the clock once per acquisition callback and stop on late results. Build checks verify the embedded utility package in every sandbox and the Wally model.
 
+### Verification and compatibility
+- Owner-supplied independent audit of published v0.5.0 identified twelve defects (one high, five medium, six low; no critical identified within scope). Fix commit `9e0a85a978c2de9410929bb2e532313768fa99c9`, [PR #5](https://github.com/Atif9988/Drayce-development/pull/5), [CI 52174680641](https://github.com/Atif9988/Drayce-development/actions/runs/52174680641): eleven standalone suites and static analysis of 21 files passed; both CI jobs passed. The audit reports ten Studio-compatible suites, memory-only demos and events, forced-GC cleanup checks, rejection of four intentionally incomplete sandbox builds, and no Gitleaks pattern matches across fetched history/proposed changes and 284 distinct file versions. Local audit execution, exact Studio/runtime provenance and credential scan are not independently reproduced here; pattern scanning is not proof of absence of secrets. No live DataStore or hosted-server tests were performed by that audit.
+- Stored formats unchanged. Pass the unchanged Read snapshot into Migrate; apply edits inside migration steps. Get/Replace report terminal closed/failed states. Resource names must be strings. The last safe revision is reserved for release. Wally remains private. Targeted candidate live verification and publication pending.
+
+## [0.5.0] - 2026-12-28 (experimental pre-release)
+
 ### Added
 - Experimental Persistence.Session with atomic leases, revision fencing, renewal, release and expiry takeover on dedicated session-v1 records.
 - Injected Standard DataStore method adapter with uncached reads, cancellation handling and metadata/user-ID preservation on existing keys.
@@ -42,7 +48,7 @@ This file records meaningful changes by version. Publication status and release 
 
 ### Fixed (Phase 7 audit)
 - Confirmed no-write lifecycle admission rejection releases capacity; uncertain acquisitions remain quarantined.
-- Require a matching local snapshot token for Replace to reject stale detached edits; update all development examples. This intentionally changes the unreleased lifecycle API.
+- Require a matching local snapshot token for Replace to reject stale detached edits; update all development examples. This changed the lifecycle API during pre-release development, before v0.5.0 publication.
 - Atomic create-only Session.Acquire option prevents legacy live harness reuse races, including callback replay.
 
 - Isolate unverified-digest Wally compatibility tooling from distributable CI artifacts; generate SHA-256 manifest for the model and demo.
@@ -116,3 +122,5 @@ This file records meaningful changes by version. Publication status and release 
 [0.3.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.1.0
+
+[0.5.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.5.0

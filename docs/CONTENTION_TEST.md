@@ -1,4 +1,4 @@
-# Independent Studio-server contention — v0.5.0
+# Independent Studio-server contention — v0.5.x
 
 The test harness is separate from the regular package and live write/read demo. It is disabled by default. An owner-operated live two-role test passed on 2026-12-27 IST; see evidence below. Use only the existing isolated private DataStore sandbox, with synthetic records. Never use a production universe or previously used test ID. No real player data is involved.
 
