@@ -1,6 +1,6 @@
 # Player lifecycle milestone — design and acceptance criteria
 
-Initial coordinator implemented; see [API and limitations](LIFECYCLE.md). Studio event and isolated live lifecycle tests remain pending. Preserve the current Session API and separate session-v1 format. This design does not grant production readiness.
+Initial coordinator implemented; see [API and limitations](LIFECYCLE.md). Local Studio event test passed; isolated live lifecycle test remains pending. Preserve the current Session API and separate session-v1 format. This design does not grant production readiness.
 
 ## State and concurrency
 

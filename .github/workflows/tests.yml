@@ -142,3 +142,16 @@ jobs:
           path: build/DrayceLifecycleEvents.rbxlx
           if-no-files-found: error
           retention-days: 14
+
+      - name: Build guarded live lifecycle sandbox
+        run: |
+          ./rojo-bin/rojo build lifecycle-live.project.json -o build/DrayceLifecycleLiveSandbox.rbxlx
+          python3 scripts/check_lifecycle_live_build.py
+
+      - name: Upload guarded live lifecycle sandbox
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: drayce-v0.5.0-lifecycle-live
+          path: build/DrayceLifecycleLiveSandbox.rbxlx
+          if-no-files-found: error
+          retention-days: 14

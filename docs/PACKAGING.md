@@ -32,6 +32,8 @@ A separate local-only player-event example (`DrayceLifecycleEvents.rbxlx`) demon
 
 ### Recorded Studio verification — v0.5.0
 
+- Owner-provided Studio server Output on 2026-12-27 IST showed PlayerAdded opening a synthetic record at 20:23:35.864, autosave confirmed at 20:23:45.088, PlayerRemoving requested close at 20:23:49.584 and BindToClose reported pending=0, failed=0 at 20:23:49.995. Earlier screenshot also showed successful admission/autosave. [CI 52124060783](https://github.com/Atif9988/Drayce-development/actions/runs/52124060783), artifact 17981961634, commit `12161666b88f99a221704e4df61b17186de69081`. Local memory-only event example; no live backend or independent local file hash/Studio build verification.
+
 - Owner-provided Roblox Studio server Output on 2026-12-27 IST at 20:18:34 confirmed the original package, persistence, session and all four lifecycle mock checks (autosave/renewal, disconnect/final release, uncertain write quarantine, shutdown admission/failure reporting), ending in `Drayce lifecycle mock demo passed`. Build [CI 52124060783](https://github.com/Atif9988/Drayce-development/actions/runs/52124060783), artifact 17982221352, commit `12161666b88f99a221704e4df61b17186de69081`. Memory-only storage and injected clock; exact Studio version and local file hash not independently recorded. Actual player-event and live lifecycle tests remain pending.
 
 - Owner-operated session mock passed 2026-12-18 IST using [CI artifact 17141997728](https://github.com/Atif9988/Drayce-development/actions/runs/50111588015/artifacts/17141997728), commit `d9a71c16a4af945dd70e655dcce196644466f50f`.
