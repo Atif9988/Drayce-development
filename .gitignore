@@ -11,3 +11,4 @@
 *.rbxmx
 *.zip
 /sourcemap.json
+__pycache__/

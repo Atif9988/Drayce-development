@@ -26,14 +26,17 @@ function ResourceManager.new(initial: {[string]: number}?): Manager
     local resources: {[string]: number} = {}
     local manager = {} :: Manager
 
-    if initial then
+    if initial ~= nil then
+        assert(type(initial) == "table", "Expected initial resources")
         for name, amount in pairs(initial) do
+            assert(type(name) == "string", "Expected a resource name")
             assert(isValidAmount(amount), "Invalid initial amount")
             resources[name] = amount
         end
     end
 
     function manager.Get(_self: Manager, name: string): number
+        assert(type(name) == "string", "Expected a resource name")
         return resources[name] or 0
     end
 
@@ -48,8 +51,9 @@ function ResourceManager.new(initial: {[string]: number}?): Manager
     end
 
     function manager.CanAfford(self: Manager, cost: {[string]: number}): boolean
+        if type(cost) ~= "table" then return false end
         for name, amount in pairs(cost) do
-            if not isValidAmount(amount) then
+            if type(name) ~= "string" or not isValidAmount(amount) then
                 return false
             end
 
@@ -67,7 +71,9 @@ function ResourceManager.new(initial: {[string]: number}?): Manager
         end
 
         for name, amount in pairs(cost) do
-            resources[name] = self:Get(name) - amount
+            if amount > 0 then
+                resources[name] = self:Get(name) - amount
+            end
         end
 
         return true

@@ -2,7 +2,7 @@
 -- Token bucket limiter with explicit safe idle-bucket reclamation.
 local RateLimiter = {}
 type Key = string | number
-type Bucket = {tokens: number, lastUpdate: number}
+type Bucket = {tokens: number, lastUpdate: number, lastActivity: number}
 
 local function finite(value: any): boolean
     return type(value) == "number" and value == value and math.abs(value) < math.huge
@@ -40,15 +40,17 @@ function RateLimiter.new(capacity: number, refillRate: number, clock: (() -> num
         local time = now()
         local bucket = buckets[key]
         if not bucket then
-            bucket = {tokens = capacity, lastUpdate = time}
+            bucket = {tokens = capacity, lastUpdate = time, lastActivity = time}
             buckets[key] = bucket
         end
-        bucket.tokens = available(bucket, time)
-        bucket.lastUpdate = math.max(time, bucket.lastUpdate)
-        if bucket.tokens < 1 then
+        bucket.lastActivity = time
+        local tokens = available(bucket, time)
+        if tokens < 1 then
+            -- Repeated denials must not accumulate rounding error in partial refills.
             return false
         end
-        bucket.tokens -= 1
+        bucket.tokens = tokens - 1
+        bucket.lastUpdate = time
         return true
     end
 
@@ -59,12 +61,13 @@ function RateLimiter.new(capacity: number, refillRate: number, clock: (() -> num
         local time = now()
         local removed = 0
         for key, bucket in pairs(buckets) do
-            if time >= bucket.lastUpdate and time - bucket.lastUpdate >= minIdleSeconds
+            if time - bucket.lastActivity >= minIdleSeconds
                 and available(bucket, time) >= capacity then
                 buckets[key] = nil
                 removed += 1
             end
         end
+        if removed > 0 and next(buckets) == nil then buckets = {} end
         return removed
     end
 
@@ -74,7 +77,8 @@ function RateLimiter.new(capacity: number, refillRate: number, clock: (() -> num
     end
 
     function limiter:Clear()
-        table.clear(buckets)
+        -- Release the backing storage even after a large burst of unique keys.
+        buckets = {}
     end
 
     return limiter

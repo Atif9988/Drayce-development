@@ -276,4 +276,34 @@ local _, otherData, otherToken = edits.Get("other")
 assert(otherData and otherToken)
 assert(edits.Replace("p", otherData, otherToken) == "conflict")
 print("[PASS] Snapshot edit conflicts and stale tokens across reopen/key rejected")
+-- Closing is transitional. A completed release or a failed release must stay observable.
+for _, mode in {"", "after"} do
+    local manager, _, _, state = fixture()
+    assert(manager.Open("exit", "owner", 1, {}) == "ok")
+    local _, _, token = manager.Get("exit")
+    assert(manager.BeginShutdown(20))
+    assert(manager.Get("exit") == "closing")
+    state.mode = mode
+    local terminal = if mode == "" then "closed" else "failed"
+    assert(manager.Step("exit") == terminal)
+    assert(manager.Status("exit").state == terminal)
+    local result, snapshot, nextToken = manager.Get("exit")
+    assert(result == terminal and snapshot == nil and nextToken == nil)
+    assert(manager.Replace("exit", {}, token) == terminal)
+    assert(state.writes == 2)
+end
+-- At the revision ceiling a due autosave must persist the edit and retire the lease.
+do
+    local manager, _, records, state = fixture(1, 1)
+    local max = 9007199254740991
+    records.near = {format = "session-v1", revision = max - 2, schemaVersion = 1, data = {Coins = 50}}
+    assert(manager.Open("near", "owner", 1, {}) == "ok")
+    assert(replaceLatest(manager, "near", {Coins = 60}) == "ok")
+    state.now = 110
+    assert(manager.Step("near") == "closed")
+    local final = stored(records, "near")
+    assert(final.revision == max and final.lease == nil and final.data.Coins == 60)
+    assert(manager.Forget("near"))
+    assert(manager.Open("near", "other", 1, {}) == "exhausted" and #manager.Keys() == 0)
+end
 print("All lifecycle tests passed!")

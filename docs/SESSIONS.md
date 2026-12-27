@@ -1,4 +1,4 @@
-# Session safety (experimental v0.5.0)
+# Session safety (experimental v0.5.x)
 
 This is a low-level, server-only lease protocol, not a production player manager. The low-level Session API has no scheduler, write retries or player connections; the separate experimental [Lifecycle coordinator](LIFECYCLE.md) provides host-driven scheduling. Limited live write/read and owner-operated two-role contention tests have passed. Do not use it for production data.
 
@@ -15,6 +15,8 @@ Use a new store or separate keys from v0.4. Every session-v1 record has format, 
 Clock must supply trusted integer Unix seconds, such as os.time, non-yielding. TTL is 1–3600 seconds; use a practical margin and renew well before expiry. Clock skew and delays can permit premature takeover or late renewal; fencing protects the stored key against stale writes after takeover, not real-world exclusive execution. Do not treat the lease as protection for purchases or external side effects. Serialize all operations per key, stop gameplay when ownership is uncertain, never extend a local lease based solely on an attempted save.
 
 Statuses: ok, exists, busy, conflict, lost, schema_conflict, corrupt, invalid, exhausted, missing, read_failed, unknown. On unknown or lost/conflict, stop issuing mutations using that handle. An uncached inspection can show current data but cannot establish that an uncertain request is finished or safe to retry. Do not rebuild ownership from inspection or retry writes automatically. Allow the lease to expire and reacquire with a fresh owner after resolving business intent. There is no guarantee that a lost response did not commit.
+
+The final safe revision (2^53 - 1) is reserved for Release. Acquire, Renew and Save return `exhausted` if they would use it. A holder at revision 2^53 - 2 can still release its final snapshot while its lease is valid. A released key at the ceiling requires a separate migration plan. Never reset its revision.
 
 ## Roblox adapter
 

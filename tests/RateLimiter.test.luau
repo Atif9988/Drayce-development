@@ -56,7 +56,8 @@ end))
 -- Clock rollback cannot refill twice; pruning must not reset debt.
 local t = 0
 local limited = RateLimiter.new(2, 0.5, function() return t end)
-assert(limited:Allow("a") and limited:Allow("a"))
+assert(limited:Allow("a"))
+assert(limited:Allow("a"))
 t = 2
 assert(limited:Allow("a"))
 t = 1
@@ -68,7 +69,8 @@ t = 7
 assert(limited:PruneIdle(5) == 0)
 t = 8
 assert(limited:PruneIdle(5) == 1)
-assert(limited:Allow("a") and limited:Allow("a"))
+assert(limited:Allow("a"))
+assert(limited:Allow("a"))
 assert(not limited:Allow("a"))
 assert(limited:Allow(1) and limited:Allow("1"))
 assert(not pcall(function() limited:Allow(0 / 0) end))
@@ -96,5 +98,25 @@ tick = 10
 assert(not monotonic:Allow("player"))
 tick = 11
 assert(monotonic:Allow("player"))
+
+-- Denials count as activity but must not change the next refill boundary.
+local second = 0
+local slow = RateLimiter.new(1, 0.1, function() return second end)
+assert(slow:Allow("quiet") and slow:Allow("polled"))
+for i = 1, 9 do
+    second = i
+    assert(not slow:Allow("polled"))
+end
+second = 10
+assert(slow:Allow("quiet"))
+assert(slow:Allow("polled"))
+assert(not slow:Allow("polled"))
+for i = 11, 19 do
+    second = i
+    assert(not slow:Allow("polled"))
+end
+second = 20
+assert(slow:PruneIdle(2) == 1)
+assert(slow:PruneIdle(1) == 1)
 
 print("All RateLimiter tests passed!")

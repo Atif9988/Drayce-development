@@ -26,6 +26,8 @@ function Harness.Run(env: Environment)
     end
     local function expect(result: any, status: string, label: string): any
         assert(result.status == status, label .. ": expected " .. status .. ", got " .. tostring(result.status) .. "; stop")
+        -- A yielding request may finish late. Do not continue the scenario on its result.
+        checkDeadline()
         return result.record
     end
     local function inspect(): any
@@ -46,18 +48,23 @@ function Harness.Run(env: Environment)
         checkDeadline()
     end
     -- Fail closed if a record changes unexpectedly between inspection and acquisition.
-    local function guardedAcquire(predicate: (any) -> boolean, ttl: number, defaults: {[any]: any}): any
+    local function guardedAcquire(predicate: (any, number) -> boolean, ttl: number, defaults: {[any]: any}): any
         checkDeadline()
+        local sampledTime = 0
         local guarded = {
             read = adapter.read,
             update = function(k: string, transform: (any) -> any): any
                 return adapter.update(k, function(raw: any): any
-                    assert(predicate(raw), "Unexpected record during acquisition")
+                    -- The guard and Acquire must agree on expiry, even across a second
+                    -- boundary. Re-sample for each replay of the atomic callback.
+                    checkDeadline()
+                    sampledTime = env.clock()
+                    assert(predicate(raw, sampledTime), "Unexpected record during acquisition")
                     return transform(raw)
                 end)
             end,
         }
-        return S.Acquire(guarded, key, owner, env.clock, ttl, 1, defaults)
+        return S.Acquire(guarded, key, owner, function() return sampledTime end, ttl, 1, defaults)
     end
     assert(env.role == "A" or env.role == "B", "Invalid role")
     log("started")
@@ -132,13 +139,13 @@ function Harness.Run(env: Environment)
                 and raw.lease.owner == aOwner and raw.lease.fence == 1 and raw.lease.expiresAt == expiry
         end
         assert(env.clock() < expiry, "Missed active lease; use a fresh test ID after diagnosis")
-        expect(guardedAcquire(function(raw)
-            return expectedA(raw) and env.clock() < expiry
+        expect(guardedAcquire(function(raw, now)
+            return expectedA(raw) and now < expiry
         end, 120, {}), "busy", "B active lease")
         log(string.format("[PASS] B active lease busy; A expires=%d", expiry))
         while env.clock() < expiry do pause(2) end
-        local b = expect(guardedAcquire(function(raw)
-            return expectedA(raw) and env.clock() >= expiry
+        local b = expect(guardedAcquire(function(raw, now)
+            return expectedA(raw) and now >= expiry
         end, 120, {}), "ok", "B takeover")
         assert(b.revision == 3 and b.lease.owner == owner and b.lease.fence == 3 and b.data.Coins == 80)
         log("[PASS] B real-time expiry takeover; Coins=80 rev=3 fence=3")

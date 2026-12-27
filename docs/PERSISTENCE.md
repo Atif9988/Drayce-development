@@ -12,6 +12,8 @@ Statuses: ok (detached record), missing (read only), invalid (input or migration
 
 Create(adapter, key, schemaVersion, data); Read(adapter, key); Save(adapter, key, expectedRevision, schemaVersion, data); Migrate(adapter, key, readRecord, targetSchema, steps). Migrations are explicit sequential pure transformations indexed by old schema version; each is applied to detached data before a conditional write. They cannot downgrade or skip missing steps. Keep migrations deterministic; do not yield or call external services. The caller must bind each revision and migration snapshot to the same adapter/store/key from which it was read. Revisions are not globally unique and the API does not authenticate a snapshot's origin. Use trusted server code only. Application schema validation is separate from the serialization subset.
 
+Pass the unchanged record from Read to Migrate. Apply edits inside the migration steps. Every atomic callback checks that the stored data still matches the original snapshot as well as its revision and schema. A mismatch returns `conflict` without writing. This check cannot distinguish identical snapshots from different keys, so callers still need to track the originating key.
+
 ## Data subset
 
 Plain tables with string keys or contiguous positive integer indices, finite numbers, UTF-8 strings, booleans. No metatables, cycles, shared table identity, mixed/sparse arrays, non-serializable values. Empty tables have no array/map identity guarantee. Root must be a table. Conservative local limits: depth 32, 20,000 visited values and 200,000 raw key/value string bytes. These are not an exact encoded byte-size check; validate actual Roblox serialization and service limits separately.
