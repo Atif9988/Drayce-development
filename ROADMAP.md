@@ -1,27 +1,30 @@
 # Development roadmap
 
-Published baseline: [v0.3.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0), commit `b528cfa12112d055fab0b4c033f3e6514f4d4bcf`. Both Roblox release assets verified present. v0.4.0 experimental foundation is merged and approved for GitHub publication. See [Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status.
+Baseline: [v0.4.0 experimental pre-release](https://github.com/Atif9988/Drayce-development/releases/tag/v0.4.0), commit `c7cdbda2683110f0df1addbf88f83b542354a42a`; both attached assets confirmed. v0.3.0 remains latest regular release.
 
-## v0.4.0 — Persistence foundation
+## v0.5.0 — DataStore integration and session safety
 
-- [x] Reviewed experimental single-key contract, callback replay, conditional writes, unknown outcomes and Roblox documentation; limitations documented in docs/PERSISTENCE.md. Live backend integration is not verified.
-- [x] Injected adapter, create-only initialization, detached snapshots, revision writes and explicit migration implemented; initial CI passed (50102972718).
-- [x] Initial mock regression tests passed for corrupted records, stale writers, replay, uncertain writes, transport failures and invalid data.
-- [x] Roblox adapter example documented; isolated Studio mock demo implemented and owner-tested.
-- [x] Scope decision: defer session ownership, autosave, ordered retries and shutdown behavior to a separately designed and tested milestone; not part of the experimental foundation.
-- [x] Initial seven runtime suites, static analysis and package builds passed; reconfirm at final head.
-- [x] Owner-operated Studio mock demo passed on 2026-12-17 (CI artifact 17139796393); live backend integration not verified.
-- [ ] Before claiming production or live DataStore support: isolated published test experience, cancellation/return verification, read/write/restart tests, multi-server conflict tests and player lifecycle safety review. Not covered by experimental release scope.
-- [x] Owner approved merge and GitHub publication separately; PR #3 merged, main CI passed (50106752245).
-- [ ] Confirm GitHub v0.4.0 publication and both attached Roblox assets. Wally publication is not authorized.
+- [x] Verify session-v1 atomic ownership, expiry takeover, stale fences, replay, revision conflicts, detached snapshots, uncertain outcomes and release against deterministic tests.
+- [x] Verify injected Roblox DataStore method adapter contract and metadata preservation with mocks.
+- [x] Owner-operated memory-only Studio session demo passed 2026-12-18 IST; CI run 50111588015, artifact 17141997728.
+- [x] Owner-operated live backend write and fresh Play-session read passed on 2026-12-27 IST in an isolated published sandbox; see docs/LIVE_TEST.md.
+- [x] Owner-operated two-role live contention logs passed on 2026-12-27 IST, including real-time expiry and stale owner rejection (docs/CONTENTION_TEST.md). Owner reports separate Studio instances; independent process identity not independently verified. Hosted Roblox server testing remains separate.
+- [x] Experimental per-key lifecycle coordinator and bounded read retry implemented; deterministic lifecycle tests and package checks passed on 52124060783.
+- [x] Owner-operated memory-only lifecycle demo passed 2026-12-27 IST (CI 52124060783, artifact 17982221352); see docs/LIFECYCLE.md.
+- [x] Owner-operated local memory-only player-event example passed on 2026-12-27 IST; admission, autosave, disconnect and shutdown report (pending=0, failed=0).
+- [x] Owner-operated isolated live lifecycle logs passed 2026-12-27 IST: autosave, renewal, close/release and fresh-session uncached read (Coins=70, revision=4, no lease). Local source provenance not independently verified; see docs/LIFECYCLE_LIVE_TEST.md. No production claim.
+- [x] Phase 7 audit findings F1–F3 addressed and regression-tested (CI 52131424931). Full audit reviewed: F4 Wally isolation, F5 plain payload confirmation, F6 sizing guidance and F7 documentation/manifest remediation implemented; both isolated CI jobs passed (52132075404).
+- [x] Final candidate regular memory-only Studio demo passed 2026-12-27 IST, including all four lifecycle checks. Both build jobs passed; checksum manifest generated and checked in CI.
+- [x] Owner-reported downloaded candidate SHA-256 hashes match both CI-generated file hashes exactly (CI 52132075404).
+- [x] Updated candidate memory-only player-event test passed 2026-12-28 IST; pending=0, failed=0.
+- [x] Updated candidate live session write and fresh read passed 2026-12-28 IST, including metadata; atomic freshness race separately covered by CI.
+- [x] Updated candidate live lifecycle write and fresh read passed 2026-12-28 IST: Coins=70, revision=4, no lease; pending=0, failed=0. See documented test configuration deviation and limitations.
+- [x] Complete experimental candidate audit remediation, regression testing, artifact checksum comparison and planned Studio verification. Persistence workload benchmarking and hosted production qualification deferred.
+- [ ] Owner approval for merge, main CI verification, tag-bound artifact integrity checks and separate pre-release publication.
 
-## Completed releases
+## Prior releases
 
-- [v0.3.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0): Rojo model/demo, local private Wally package checks, benchmarks, examples, verified Studio demo; both release assets attached.
-- [v0.2.0](https://github.com/Atif9988/Drayce-development/releases/tag/v0.2.0): six utility reliability improvements, tests, CI, documentation, Studio smoke.
-- Wally remains private; namespace ownership, tool integrity and separate publication approval outstanding.
-
-## Future candidates
-
-- Player session lifecycle and crash recovery only after persistence contracts are reviewed.
-- Community feedback and measured performance improvements.
+- v0.4.0: experimental persistence foundation, seven suites and memory-only Studio demo verified; no live integration.
+- v0.3.0: Rojo packages, examples, benchmarks and Studio demo.
+- v0.2.0: reliability and test improvements.
+- Wally remains private; separate approval and verification required.

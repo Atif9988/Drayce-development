@@ -26,3 +26,7 @@ GitHub-hosted Ubuntu runner, Luau 0.744, commit `6d89a12dc663fbebb9e06f2c8a8e9a0
 | ResourceManager.Spend | 1.753 | 1.0 |
 
 No comparison against v0.2.0 was run; no speedup is claimed.
+
+## Persistence sizing (experimental)
+
+The coordinator sorts tracked keys for each Pump and renews clean sessions at the configured save interval. Concurrency is a bound on outstanding work, not a DataStore request-rate limiter. As an illustrative calculation, 100 active sessions at a 30-second interval schedule roughly 200 periodic updates per minute before opens/closes; platform retries and other game systems add cost. Standard updates consume read and write budget. Choose small snapshots, realistic lease margins and a host-controlled cadence based on actual request budgets and latency; avoid treating maxEntries as a tested player capacity. See [Roblox DataStore limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits). No hosted throughput or large-player-count guarantee. A reproducible persistence workload benchmark and scheduler profiling are follow-up work before performance tuning; retain copy isolation and fencing.

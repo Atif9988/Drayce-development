@@ -29,7 +29,7 @@ An independent open-source Roblox and Luau development toolkit focused on reusab
 
 ## Installation
 
-For Roblox release builds, check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for the importable model and demo place, or build locally using [Packaging](docs/PACKAGING.md). The package is not published on Wally. v0.4.0 adds an experimental persistence module. Its owner-operated Studio memory-only demo passed; live DataStore integration and production player lifecycle are not verified. See its safety boundaries before use.
+For Roblox release builds, check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for the importable model and demo place, or build locally using [Packaging](docs/PACKAGING.md). The package is not published on Wally. v0.4.0 adds an experimental persistence module. v0.5.0 development introduces experimental session fencing and an injected Roblox DataStore adapter. The owner-operated v0.4.0 persistence and v0.5.0 session memory-only demos passed; a limited isolated live DataStore write/read test also passed. Owner-operated live two-role contention also passed with real expiry and stale-owner rejection. The experimental lifecycle coordinator adds bounded scheduling, autosave, renewal, disconnect and shutdown primitives. Owner-operated isolated live lifecycle logs passed autosave, renewal, close and fresh-session persistence verification. The Phase 7 audited candidate passed all ten standalone suites, both isolated CI jobs, the memory-only Studio demo, local player events, and updated isolated live session/lifecycle write and read tests; see the [roadmap](ROADMAP.md) and linked evidence. Experimental publication remains subject to release approval. Exact local source provenance, independent process identity, hosted-server behavior and production readiness are not verified. See its safety boundaries before use.
 
 ### Manual installation
 
@@ -62,6 +62,8 @@ print(resources:Get("Coins"))
 
 - [API reference](docs/API.md)
 - [Persistence design and safety boundaries](docs/PERSISTENCE.md)
+- [Session safety](docs/SESSIONS.md) and [isolated live test procedure](docs/LIVE_TEST.md) and [contention test](docs/CONTENTION_TEST.md)
+- [Lifecycle coordinator](docs/LIFECYCLE.md) and [live lifecycle test](docs/LIFECYCLE_LIVE_TEST.md)
 - [Packaging](docs/PACKAGING.md) and [benchmarks](docs/BENCHMARKS.md)
 - [Local verification](docs/TESTING.md)
 - [Roblox Studio smoke test](docs/STUDIO_TESTING.md)
@@ -96,7 +98,8 @@ The published v0.2.0 expanded test coverage and API documentation. v0.3.0 adds p
 - [x] Static type verification
 - [x] Roblox Studio smoke testing
 - [x] Experimental persistence foundation (v0.4.0; mock-tested only)
-- [ ] Live DataStore integration and production player lifecycle
+- [x] Experimental session ownership and limited live DataStore tests (v0.5.0 development)
+- [ ] Production player lifecycle
 - [x] Expanded API documentation
 - [x] Reproducible benchmark harness
 - [ ] Community-driven improvements

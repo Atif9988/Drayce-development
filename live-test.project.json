@@ -1,0 +1,15 @@
+{
+  "name": "DrayceDataStoreSandbox",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "DrayceDevelopment": {
+        "$path": "src/Utilities"
+      },
+      "LiveTest": {
+        "$path": "examples/roblox/live-test.server.luau"
+      }
+    }
+  }
+}

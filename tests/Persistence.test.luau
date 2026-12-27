@@ -19,6 +19,7 @@ local function mock(): (Persistence.Adapter, {[string]: any}, {mode: string, cal
                 nextValue = transform(values[key])
             end
             if nextValue == nil then return nil end
+            if state.mode == "alter_payload" then nextValue.data = {Coins = 35} end
             values[key] = nextValue
             if state.mode == "after_error" then error("response lost") end
             if state.mode == "bad_response" then return nil end
@@ -106,4 +107,23 @@ assert(Persistence.Create(b, "x", 0, {}).status == "invalid")
 assert(Persistence.Save(b, "x", 0, 1, {}).status == "invalid")
 assert(Persistence.Save(b, "x", 9007199254740991, 1, {}).status == "invalid")
 assert(state.calls == before)
+-- A malformed adapter may acknowledge correct headers but different data.
+local altered, _, changeState = mock()
+changeState.mode = "alter_payload"
+assert(Persistence.Create(altered, "create", 1, {Coins = 100}).status == "unknown")
+changeState.mode = "normal"
+assert(Persistence.Create(altered, "save", 1, {Coins = 100}).status == "ok")
+changeState.mode = "alter_payload"
+assert(Persistence.Save(altered, "save", 1, 1, {Coins = 80}).status == "unknown")
+changeState.mode = "normal"
+local migrationBase = Persistence.Create(altered, "migrate", 1, {Coins = 100})
+assert(migrationBase.record)
+changeState.mode = "alter_payload"
+assert(Persistence.Migrate(altered, "migrate", migrationBase.record, 2, {
+    [1] = function(data) data.Gems = 1; return data end,
+}).status == "unknown")
+changeState.mode = "repeat"
+local nested = Persistence.Create(altered, "nested", 1, {Coins = 100, items = {{name = "x", active = true}, {name = "y"}}})
+assert(nested.status == "ok")
+print("[PASS] Plain write confirmation rejects altered payloads with valid headers")
 print("All Persistence tests passed!")

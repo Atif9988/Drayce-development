@@ -26,7 +26,7 @@ else:
         assert {entry.filename.rstrip("/") for entry in archive.infolist() if entry.is_dir()} <= {"src", "src/Utilities"}
         manifest = tomllib.loads(archive.read("wally.toml").decode())
         assert manifest["package"]["private"] is True
-        assert manifest["package"]["version"] == "0.4.0"
+        assert manifest["package"]["version"] == "0.5.0"
         assert manifest["package"]["name"] == "atif9988/drayce-development"
         assert not manifest.get("dependencies")
         project = json.loads(archive.read("default.project.json"))

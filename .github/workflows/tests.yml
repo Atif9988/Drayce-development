@@ -81,6 +81,99 @@ jobs:
       - name: Build importable binary model
         run: ./rojo-bin/rojo build default.project.json -o build/DrayceDevelopment.rbxm
 
+      - name: Record distributable file checksums
+        run: |
+          cd build
+          sha256sum DrayceDevelopment.rbxm DrayceDevelopmentDemo.rbxlx > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload verified developer builds
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: drayce-v0.5.0-development
+          path: |
+            build/DrayceDevelopment.rbxm
+            build/DrayceDevelopmentDemo.rbxlx
+            build/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build isolated live integration sandbox
+        run: |
+          ./rojo-bin/rojo build live-test.project.json -o build/DrayceDataStoreSandbox.rbxlx
+          python3 scripts/check_live_build.py
+
+      - name: Upload separate live test sandbox
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: drayce-v0.5.0-live-test
+          path: build/DrayceDataStoreSandbox.rbxlx
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build guarded contention sandbox
+        run: |
+          ./rojo-bin/rojo build contention-test.project.json -o build/DrayceContentionSandbox.rbxlx
+          python3 scripts/check_contention_build.py
+
+      - name: Upload separate contention sandbox
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: drayce-v0.5.0-contention-test
+          path: build/DrayceContentionSandbox.rbxlx
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build memory-only lifecycle event example
+        run: |
+          ./rojo-bin/rojo build lifecycle-events.project.json -o build/DrayceLifecycleEvents.rbxlx
+          python3 scripts/check_lifecycle_build.py
+
+      - name: Upload lifecycle event example
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: drayce-v0.5.0-lifecycle-events
+          path: build/DrayceLifecycleEvents.rbxlx
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build guarded live lifecycle sandbox
+        run: |
+          ./rojo-bin/rojo build lifecycle-live.project.json -o build/DrayceLifecycleLiveSandbox.rbxlx
+          python3 scripts/check_lifecycle_live_build.py
+
+      - name: Upload guarded live lifecycle sandbox
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: drayce-v0.5.0-lifecycle-live
+          path: build/DrayceLifecycleLiveSandbox.rbxlx
+          if-no-files-found: error
+          retention-days: 14
+
+  # Separate runner/checkout; no shared cache, artifact download or upload.
+  # Wally has no independently published digest for this historical asset.
+  wally-compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 security backport
+        with:
+          persist-credentials: false
+
+      - name: Install Rojo
+        run: |
+          curl -fL https://github.com/rojo-rbx/rojo/releases/download/v7.7.0/rojo-7.7.0-linux-x86_64.zip -o rojo.zip
+          echo '22503e5839864f9d7c2171c48b536fc229f2cc4d8774c9cc149f60941d864073  rojo.zip' | sha256sum -c -
+          unzip -q rojo.zip -d rojo-bin
+          chmod +x rojo-bin/rojo
+
+      - name: Prepare build directory
+        run: mkdir -p build
+
       - name: Install Wally (local packaging only)
         run: |
           curl -fL https://github.com/UpliftGames/wally/releases/download/v0.3.2/wally-v0.3.2-linux.zip -o wally.zip
@@ -93,13 +186,3 @@ jobs:
           python3 scripts/check_wally_package.py
           ./rojo-bin/rojo build build/wally-verified/default.project.json -o build/wally-package.rbxmx
           python3 scripts/check_wally_package.py --verify-model
-
-      - name: Upload verified developer builds
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: drayce-v0.4.0-development
-          path: |
-            build/DrayceDevelopment.rbxm
-            build/DrayceDevelopmentDemo.rbxlx
-          if-no-files-found: error
-          retention-days: 14

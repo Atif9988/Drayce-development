@@ -1,0 +1,15 @@
+{
+  "name": "DrayceLifecycleLiveSandbox",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "DrayceDevelopment": {
+        "$path": "src/Utilities"
+      },
+      "LifecycleLive": {
+        "$path": "examples/roblox/lifecycle-live.server.luau"
+      }
+    }
+  }
+}

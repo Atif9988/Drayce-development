@@ -4,9 +4,47 @@ This file records meaningful changes by version. Publication status and release 
 
 ## Unreleased
 
-No changes recorded.
+### Added
+- Experimental Persistence.Session with atomic leases, revision fencing, renewal, release and expiry takeover on dedicated session-v1 records.
+- Injected Standard DataStore method adapter with uncached reads, cancellation handling and metadata/user-ID preservation on existing keys.
+- Session and adapter contract regression tests plus memory-only Studio demo.
+- Separate, disabled-by-default live DataStore sandbox and restart-read test procedure.
+- Guarded independent Studio-server contention harness, separate artifact and deterministic orchestration/failure tests; owner-operated live contention run passed.
 
-## [0.4.0]
+- Experimental Lifecycle coordinator: detached snapshots, serialized saves, periodic save/renew scheduling via bounded host pump, close admission barrier, terminal write-failure quarantine, bounded diagnostic read retries and shutdown reporting.
+- Deterministic lifecycle tests, expanded regular memory-only demo and separate local-only player-event example.
+
+### Verification
+- Owner-operated Studio session mock passed on 2026-12-18 IST.
+- Isolated live DataStore write and fresh Play-session read passed on 2026-12-27 IST, including Coins=70, revision=5 and metadata persistence. Expiry was simulated in that test.
+- Owner-operated two-role live contention passed on 2026-12-27 IST, including actual expiry, higher fence acquisition, rejected stale write and final Coins=70/revision=5/no lease. Separate Studio instances reported; process identity not independently verified.
+
+- Owner-operated memory-only lifecycle demo passed 2026-12-27 IST, including all four lifecycle checks; actual player-event and live lifecycle verification were pending at that point.
+
+- Owner-operated local memory-only player-event test passed on 2026-12-27 IST, including admission, autosave, disconnect and shutdown reporting (pending=0, failed=0).
+- Owner-operated guarded live lifecycle write and fresh-session read passed on 2026-12-27 IST (Coins=70, revision=4, no lease; zero pending/failed sessions). Initial local missing-export error resolved through owner-directed troubleshooting; exact local repair/source provenance not independently verified.
+
+- Final Phase 7 candidate regular memory-only Studio demo passed 2026-12-27 IST (CI 52132075404); earlier live tests are not final-candidate live revalidation.
+
+- Updated candidate memory-only player-event integration passed 2026-12-28 IST with confirmed autosave and zero pending/failed at shutdown.
+
+- Updated candidate live session write and restart read passed 2026-12-28 IST (Coins=70, revision=5, metadata preserved).
+
+- Updated candidate isolated live lifecycle write and fresh-session read passed 2026-12-28 IST (Coins=70, revision=4, no lease, zero pending/failed). Older read-only LiveTest also ran on a separate record; see documented deviation and limitations.
+
+### Fixed (Phase 7 audit)
+- Confirmed no-write lifecycle admission rejection releases capacity; uncertain acquisitions remain quarantined.
+- Require a matching local snapshot token for Replace to reject stale detached edits; update all development examples. This intentionally changes the unreleased lifecycle API.
+- Atomic create-only Session.Acquire option prevents legacy live harness reuse races, including callback replay.
+
+- Isolate unverified-digest Wally compatibility tooling from distributable CI artifacts; generate SHA-256 manifest for the model and demo.
+- Confirm plain persistence payloads alongside revision/schema; report unexpected responses as unknown.
+- Clarify sizing, earlier live evidence and release verification boundaries.
+
+### Safety
+- Session keys use a separate format; v0.4 plain-record methods must not be mixed with session keys. Lifecycle is experimental and host-driven; hosted-server testing, independent process identity, local source provenance and production readiness remain unverified.
+
+## [0.4.0] - 2026-12-17
 
 ### Added
 - Experimental Persistence module with injected backend, detached snapshots, create-only initialization, revision-checked saves, explicit schema migration, and uncertain-write handling.
@@ -66,7 +104,7 @@ No changes recorded.
 - Standalone Luau runtime tests and GitHub Actions workflow.
 - MIT license, installation instructions and contribution guidelines.
 
-[0.4.0]: https://github.com/Atif9988/Drayce-development/releases
+[0.4.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.1.0

@@ -69,3 +69,72 @@ assert(recovered.record and recovered.record.revision == 4 and recovered.record.
 assert(Persistence.Save(adapter, key, 3, 2, {}).status == "conflict")
 print("[PASS] Persistence uncertain write reconciliation")
 print("Drayce persistence mock demo passed")
+
+-- Session integration smoke uses the same memory-only adapter and a fake clock.
+local Session = Persistence.Session
+local leaseClock = 100
+local function unixClock() return leaseClock end
+local acquired = Session.Acquire(adapter, "session-demo", "server-A", unixClock, 30, 1, {Coins = 100})
+assert(acquired.status == "ok" and acquired.record)
+local first = Session.Handle("session-demo", acquired.record)
+assert(first)
+assert(Session.Acquire(adapter, "session-demo", "server-B", unixClock, 30, 1, {}).status == "busy")
+local firstSave = Session.Save(adapter, first, unixClock, 30, {Coins = 80})
+assert(firstSave.status == "ok" and firstSave.record)
+local oldHandle = Session.Handle("session-demo", firstSave.record)
+assert(oldHandle)
+print("[PASS] Session ownership and save")
+leaseClock = 130
+local takeover = Session.Acquire(adapter, "session-demo", "server-B", unixClock, 30, 1, {})
+assert(takeover.status == "ok" and takeover.record and takeover.record.data.Coins == 80)
+assert(Session.Save(adapter, oldHandle, unixClock, 30, {}).status == "lost")
+local nextHandle = Session.Handle("session-demo", takeover.record)
+assert(nextHandle)
+print("[PASS] Expired lease takeover and stale owner fencing")
+local final = Session.Release(adapter, nextHandle, unixClock, {Coins = 70})
+assert(final.status == "ok" and final.record and final.record.lease == nil)
+local reopened = Session.Acquire(adapter, "session-demo", "server-C", unixClock, 30, 1, {})
+assert(reopened.record and reopened.record.data.Coins == 70)
+print("[PASS] Session release and reopen")
+print("Drayce session mock demo passed")
+
+-- Lifecycle smoke: fake clock, memory adapter; no production player data.
+local lifecycleNow = 100
+local lifecycle = Persistence.Lifecycle.new({adapter = adapter, clock = function() return lifecycleNow end,
+    elapsed = function() return lifecycleNow - 100 end, ttl = 30, safetyMargin = 5, saveInterval = 10,
+    maxEntries = 4, maxInFlight = 2})
+local function replaceLatest(key: string, data: {[any]: any}): string
+    local _, _, token = lifecycle.Get(key)
+    return lifecycle.Replace(key, data, token)
+end
+assert(lifecycle.Open("lifecycle-demo", "lifecycle-owner", 1, {Coins = 100}) == "ok")
+assert(replaceLatest("lifecycle-demo", {Coins = 80}) == "ok")
+assert(lifecycle.Step("lifecycle-demo") == "idle")
+lifecycleNow = 110
+assert(lifecycle.Step("lifecycle-demo") == "ok" and stored["lifecycle-demo"].data.Coins == 80)
+lifecycleNow = 120
+assert(lifecycle.Step("lifecycle-demo") == "ok" and stored["lifecycle-demo"].lease.expiresAt == 150)
+print("[PASS] Lifecycle autosave and lease renewal")
+assert(replaceLatest("lifecycle-demo", {Coins = 70}) == "ok")
+assert(lifecycle.RequestClose("lifecycle-demo") == "closing")
+assert(lifecycle.Get("lifecycle-demo") == "closing")
+assert(lifecycle.Step("lifecycle-demo") == "closed")
+assert(stored["lifecycle-demo"].data.Coins == 70 and stored["lifecycle-demo"].lease == nil)
+print("[PASS] Lifecycle disconnect and final release")
+assert(lifecycle.Open("lifecycle-failure", "failure-owner", 1, {Coins = 100}) == "ok")
+assert(replaceLatest("lifecycle-failure", {Coins = 60}) == "ok")
+lifecycleNow = 130
+failAfterCommit = true
+assert(lifecycle.Step("lifecycle-failure") == "failed")
+failAfterCommit = false
+assert(lifecycle.Status("lifecycle-failure").reason == "unknown" and lifecycle.Step("lifecycle-failure") == "failed")
+assert(stored["lifecycle-failure"].data.Coins == 60)
+print("[PASS] Lifecycle uncertain write quarantine")
+assert(lifecycle.Open("lifecycle-shutdown", "shutdown-owner", 1, {Coins = 20}) == "ok")
+assert(lifecycle.BeginShutdown(20))
+assert(lifecycle.Open("new-player", "new-owner", 1, {}) == "shutdown")
+assert(lifecycle.Step("lifecycle-shutdown") == "closed")
+local shutdown = lifecycle.ShutdownStatus()
+assert(shutdown.complete and #shutdown.failed == 1)
+print("[PASS] Lifecycle shutdown admission and failure reporting")
+print("Drayce lifecycle mock demo passed")

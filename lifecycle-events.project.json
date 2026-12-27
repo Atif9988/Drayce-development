@@ -1,0 +1,15 @@
+{
+  "name": "DrayceLifecycleEvents",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "DrayceDevelopment": {
+        "$path": "src/Utilities"
+      },
+      "LifecycleEvents": {
+        "$path": "examples/roblox/lifecycle-events.server.luau"
+      }
+    }
+  }
+}
