@@ -1,10 +1,10 @@
 # Player lifecycle milestone — design and acceptance criteria
 
-Proposed next phase, not implemented. Preserve the current Session API and separate session-v1 format. This design does not grant production readiness.
+Initial coordinator implemented; see [API and limitations](LIFECYCLE.md). Studio event and isolated live lifecycle tests remain pending. Preserve the current Session API and separate session-v1 format. This design does not grant production readiness.
 
 ## State and concurrency
 
-An application-owned coordinator binds a session to its original adapter, key and unique owner. States: opening, active, closing, closed, uncertain/lost. Serialize all yielding backend operations per key, use a generation guard to reject late callbacks and prevent mutation while a close or save is in flight. Never make defaults available as loaded data after a read/write failure. Keep validated detached snapshots and track dirty revisions; only a confirmed save clears the corresponding dirty state. A failed or uncertain mutation stops further mutation under that handle. No automatic write retry, no ownership derived from Inspect. On confirmed save/renew adopt only its returned handle and expiry; halt local gameplay before expiry with a safety margin. Local clocks and lease expiry do not guarantee exclusive external side effects.
+An application-owned coordinator binds a session to its original adapter, key and unique owner. States: opening, active, closing, closed, uncertain/lost. Serialize all yielding backend operations per key, use entry identity guards to reject late queued callbacks and prevent mutation while a close or save is in flight. Never make defaults available as loaded data after a read/write failure. Keep validated detached snapshots and track dirty revisions; only a confirmed save clears the corresponding dirty state. A failed or uncertain mutation stops further mutation under that handle. No automatic write retry, no ownership derived from Inspect. On confirmed save/renew adopt only its returned handle and expiry; halt local gameplay before expiry with a safety margin. Local clocks and lease expiry do not guarantee exclusive external side effects.
 
 ## Scheduling and shutdown
 

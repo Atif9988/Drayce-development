@@ -9,7 +9,8 @@ Baseline: [v0.4.0 experimental pre-release](https://github.com/Atif9988/Drayce-d
 - [x] Owner-operated memory-only Studio session demo passed 2026-12-18 IST; CI run 50111588015, artifact 17141997728.
 - [x] Owner-operated live backend write and fresh Play-session read passed on 2026-12-27 IST in an isolated published sandbox; see docs/LIVE_TEST.md.
 - [x] Owner-operated two-role live contention logs passed on 2026-12-27 IST, including real-time expiry and stale owner rejection (docs/CONTENTION_TEST.md). Owner reports separate Studio instances; independent process identity not independently verified. Hosted Roblox server testing remains separate.
-- [ ] Implement and verify per-key serialized lifecycle, controlled read retries, autosave, disconnect and bounded shutdown; design acceptance gates in docs/LIFECYCLE_PLAN.md. Do not claim production readiness.
+- [x] Experimental per-key lifecycle coordinator and bounded read retry implemented; deterministic lifecycle tests passed on 52123738943. Final head recheck required.
+- [ ] Owner-operated memory-only lifecycle demo and player-event example, then isolated live lifecycle verification. No production claim.
 - [ ] Review safety and test results before release; owner approval for merge and separate publication.
 
 ## Prior releases

@@ -186,6 +186,7 @@ local function dispatch(work: () -> ()) table.insert(jobs, work) end
 ps.now = 110
 assert(pump.Pump(dispatch) == 1 and #jobs == 1)
 assert(pump.Pump(dispatch) == 0 and ps.writes == 2)
+assert(pump.Open("c", "C", 1, {}) == "capacity")
 local first = assert(table.remove(jobs, 1))
 first()
 first() -- defensive at-most-once callback

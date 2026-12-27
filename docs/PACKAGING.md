@@ -26,7 +26,9 @@ assert(wallet:Spend({Coins = 1}))
 
 The workflow also creates a downloadable CI artifact (on successful builds, retained for 14 days). It contains the model and isolated demo place, not a registry release.
 
-Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" and "Drayce persistence mock demo passed" in server Output. Also expect `Drayce session mock demo passed`. These checks use memory only. Do not sync the demo project into an existing game.
+Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" and "Drayce persistence mock demo passed" in server Output. Also expect `Drayce session mock demo passed` and `Drayce lifecycle mock demo passed`. These checks use memory only. Do not sync the demo project into an existing game.
+
+A separate local-only player-event example (`DrayceLifecycleEvents.rbxlx`) demonstrates host scheduling and player event callbacks with memory storage. Do not publish this place or enable API services. See [Lifecycle](LIFECYCLE.md).
 
 ### Recorded Studio verification — v0.5.0
 

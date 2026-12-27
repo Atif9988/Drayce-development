@@ -478,7 +478,7 @@ function Lifecycle.new(config: LifecycleConfig)
         if shuttingDown then return "shutdown" end
         if not validKey(key) or not ownerValid(owner) or not integer(schemaVersion, 1) then return "invalid" end
         if entries[key] then return "exists" end
-        if count >= capacity or inFlight >= concurrency then return "capacity" end
+        if count >= capacity or inFlight + queuedCount >= concurrency then return "capacity" end
         local valid, snapshot = copyData(defaults)
         if not valid then return "invalid" end
         if not safeNow() then return "clock_invalid" end
@@ -540,7 +540,7 @@ function Lifecycle.new(config: LifecycleConfig)
         local now = healthy(e)
         if not now then return "failed" end
         if not e.closing and now < e.dueAt then return "idle" end
-        if inFlight >= concurrency then return "capacity" end
+        if inFlight + queuedCount >= concurrency then return "capacity" end
         local handle = assert(e.handle)
         local closing = e.closing
         reserve(e)

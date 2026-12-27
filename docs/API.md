@@ -112,3 +112,7 @@ See [design and safety boundaries](PERSISTENCE.md) for the injected adapter, sta
 ## Persistence.Session (experimental, v0.5.0)
 
 See [session contracts](SESSIONS.md) for Acquire, Save, Renew, Release, Inspect, Handle and NewDataStoreAdapter. Session-v1 keys are separate from v0.4 plain keys.
+
+## Persistence.Lifecycle (experimental, v0.5.0)
+
+See [lifecycle coordinator](LIFECYCLE.md) for Open, Get, Replace, Step, Pump, RequestClose, Status, Keys, Forget, BeginShutdown, ShutdownStatus and diagnostic InspectWithRetry. Requires host scheduling; no automatic write retry or production readiness claim.

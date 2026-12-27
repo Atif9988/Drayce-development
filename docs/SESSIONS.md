@@ -1,6 +1,6 @@
 # Session safety (experimental v0.5.0)
 
-This is a low-level, server-only lease protocol, not a production player manager. It has no scheduler, write retries or player connections. Limited live write/read and owner-operated two-role contention tests have passed. Do not use it for production data.
+This is a low-level, server-only lease protocol, not a production player manager. The low-level Session API has no scheduler, write retries or player connections; the separate experimental [Lifecycle coordinator](LIFECYCLE.md) provides host-driven scheduling. Limited live write/read and owner-operated two-role contention tests have passed. Do not use it for production data.
 
 ## Dedicated format and contract
 
@@ -35,6 +35,6 @@ The [isolated live harness](LIVE_TEST.md) is separate and disabled by default. O
 
 ## Release gates
 
-The isolated live harness verified return/cancellation, metadata, read after write and persistence across Play sessions. The two-role live test also passed real-time expiry takeover and stale-owner rejection. Independent OS-process identity and hosted-server behavior remain unverified; see [contention test](CONTENTION_TEST.md). Before production claims, add per-key serialized lifecycle, bounded read retries with backoff, autosave/renewal scheduling, disconnect/shutdown deadlines, explicit failure recovery and privacy handling. No blind write retry. No production game data.
+The isolated live harness verified return/cancellation, metadata, read after write and persistence across Play sessions. The two-role live test also passed real-time expiry takeover and stale-owner rejection. Independent OS-process identity and hosted-server behavior remain unverified; see [contention test](CONTENTION_TEST.md). The experimental lifecycle coordinator implements serialized operations, bounded diagnostic reads, scheduling and close/deadline handling. Before production claims, verify actual lifecycle behavior and design explicit failure recovery and privacy handling. No blind write retry. No production game data.
 
 References: [GlobalDataStore](https://create.roblox.com/docs/reference/engine/classes/GlobalDataStore), [DataStoreGetOptions](https://create.roblox.com/docs/reference/engine/classes/DataStoreGetOptions), [DataStore best practices](https://create.roblox.com/docs/cloud-services/data-stores/best-practices).

@@ -1,0 +1,39 @@
+# Lifecycle coordinator (experimental v0.5.0)
+
+The low-level Session API and stored session-v1 format are unchanged. The Lifecycle API is a host-driven coordinator, not a complete player data service. It has no background tasks of its own. Do not deploy for production player records.
+
+## Configuration and API
+
+```lua
+local manager = Persistence.Lifecycle.new({
+    adapter = adapter, clock = os.time, elapsed = time,
+    ttl = 90, safetyMargin = 15, saveInterval = 30,
+    maxEntries = 100, maxInFlight = 4,
+})
+```
+
+Use one coordinator per dedicated adapter/key namespace. Both clocks must be trusted, non-yielding and monotonic within a process (clock is integer Unix seconds; elapsed is monotonic elapsed seconds). Clock rollback or invalid readings latch failure. Interval plus margin must be less than TTL; choose a realistic margin for network delays. Do not mutate injected dependencies. Supply fresh unique server owner IDs per acquisition.
+
+| API | Contract |
+| --- | --- |
+| Open(key, owner, schema, defaults) | Reserves a key before a yielding acquisition; only confirmed records become active. Rejects duplicate keys, capacity and shutdown. |
+| Get(key) | Returns status and detached copy only when active, not busy, not closing, and before the safety margin. |
+| Replace(key, data) | Validates and detaches a new snapshot; marks dirty. No backend call. |
+| Step(key) | One due save (dirty) or renewal (clean), or final release if closing. May yield. No overlapping operations. |
+| Pump(dispatch) | Schedules due/closing keys in rotating key order, bounded by configured concurrency, including queued reservations. Pass a trusted non-yielding dispatch such as a wrapper around task.spawn. No hidden scheduler. |
+| RequestClose(key) | Immediately blocks access and future mutations; if an operation is in flight it can finish but cannot reopen gameplay. Pump later performs at most one safe release. |
+| Status(key) / Keys() | Detached diagnostic metadata and sorted tracked keys. |
+| Forget(key) | Removes local bookkeeping only for confirmed closed keys without queued or in-flight work. Does not delete backend data. |
+| BeginShutdown(seconds) | Stops admissions and marks sessions closing. 0–25 second elapsed budget, cannot be extended. |
+| ShutdownStatus() | Returns complete, expired, pending and failed keys. Complete means no pending keys, not necessarily success: check failed separately. |
+| InspectWithRetry(adapter, key, attempts, elapsed, budget, wait) | On Persistence.Lifecycle, not the manager. Diagnostic uncached reads only; up to five attempts, 1/2/4/8-second backoff, max 60-second scheduling budget. Only read_failed is retryable; no write or ownership recovery. |
+
+The application must check Get/Replace statuses every time, not cache readiness. During a yielding save, local reads and replacements are rejected (simple consistency policy, not seamless gameplay). A failed/unknown write quarantines that key for this coordinator's lifetime and discards the local snapshot; dirty metadata may indicate unconfirmed changes. No automatic restoration, retry, re-acquisition or Inspect-derived handle. A later diagnostic read cannot prove an uncertain request is finished. Recovery requires an external operator/application policy. Failed entries count toward capacity and cannot be forgotten automatically. Confirmed closed entries may be forgotten and reopened using a new owner. Late dispatch callbacks cannot operate on a replacement entry. Closing while busy leaves pending work visible; no new write starts after shutdown deadline. An already yielding platform request cannot be cancelled and may complete late.
+
+## Roblox host example
+
+See examples/roblox/lifecycle-events.server.luau, built as the separate DrayceLifecycleEvents.rbxlx. This example only runs in an unpublished local Studio place, uses synthetic IDs and memory storage, and has no live backend. PlayerAdded opens a record, PlayerRemoving marks closing, a periodic task calls Pump, BindToClose blocks new admissions and polls until completion/deadline. No actual economy, real user IDs or privacy association. Roblox's BindToClose platform limit is 30 seconds; the sample uses 20 seconds to leave margin. See https://create.roblox.com/docs/reference/engine/classes/DataModel#BindToClose.
+
+## Verification
+
+Deterministic tests cover snapshots, invalid inputs, due saves and renewals, overlapping operations, disconnect during acquisition/save, rollback, missed expiry margin, before/after commit failures, capacity, shutdown admission/deadline, bounded dispatch and diagnostic read retry. The memory-only regular demo exercises four lifecycle scenarios. The separate player-event example is compiled into a place but its actual event runtime and live lifecycle behavior remain unverified until owner tests. Prior live DataStore tests exercise only the Session API, not the new coordinator. Production needs real player-event and hosted-server tests, budgets, user-ID/privacy association, schema migration, operational recovery, and purchase idempotency. No guarantees for external side effects or server crash data preservation.

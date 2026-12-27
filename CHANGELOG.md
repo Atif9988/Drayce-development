@@ -11,13 +11,16 @@ This file records meaningful changes by version. Publication status and release 
 - Separate, disabled-by-default live DataStore sandbox and restart-read test procedure.
 - Guarded independent Studio-server contention harness, separate artifact and deterministic orchestration/failure tests; owner-operated live contention run passed.
 
+- Experimental Lifecycle coordinator: detached snapshots, serialized saves, periodic save/renew scheduling via bounded host pump, close admission barrier, terminal write-failure quarantine, bounded diagnostic read retries and shutdown reporting.
+- Deterministic lifecycle tests, expanded regular memory-only demo and separate local-only player-event example.
+
 ### Verification
 - Owner-operated Studio session mock passed on 2026-12-18 IST.
 - Isolated live DataStore write and fresh Play-session read passed on 2026-12-27 IST, including Coins=70, revision=5 and metadata persistence. Expiry was simulated in that test.
 - Owner-operated two-role live contention passed on 2026-12-27 IST, including actual expiry, higher fence acquisition, rejected stale write and final Coins=70/revision=5/no lease. Separate Studio instances reported; process identity not independently verified.
 
 ### Safety
-- Session keys use a separate format; v0.4 plain-record methods must not be mixed with session keys. No automated lifecycle yet. Hosted-server testing, independent process identity and production lifecycle remain unverified.
+- Session keys use a separate format; v0.4 plain-record methods must not be mixed with session keys. Lifecycle is experimental and host-driven; live lifecycle, hosted-server testing, independent process identity and production readiness remain unverified.
 
 ## [0.4.0] - 2026-12-17
 

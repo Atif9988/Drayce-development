@@ -129,3 +129,16 @@ jobs:
           path: build/DrayceContentionSandbox.rbxlx
           if-no-files-found: error
           retention-days: 14
+
+      - name: Build memory-only lifecycle event example
+        run: |
+          ./rojo-bin/rojo build lifecycle-events.project.json -o build/DrayceLifecycleEvents.rbxlx
+          python3 scripts/check_lifecycle_build.py
+
+      - name: Upload lifecycle event example
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: drayce-v0.5.0-lifecycle-events
+          path: build/DrayceLifecycleEvents.rbxlx
+          if-no-files-found: error
+          retention-days: 14
