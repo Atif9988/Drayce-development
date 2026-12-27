@@ -1,0 +1,178 @@
+--!strict
+local P = require("../src/Utilities/Persistence")
+local L = P.Lifecycle
+
+local function fixture(capacity: number?, concurrency: number?)
+    local raw: {[string]: any} = {}
+    local state = {now = 100, elapsed = 0, writes = 0, reads = 0, mode = "", readFailures = 0}
+    local adapter: P.Adapter = {
+        read = function(key)
+            state.reads += 1
+            if state.readFailures > 0 then state.readFailures -= 1; error("read failed") end
+            return raw[key]
+        end,
+        update = function(key, transform)
+            state.writes += 1
+            if state.mode == "yield_before" then coroutine.yield() end
+            if state.mode == "before" then error("before commit") end
+            local value = transform(raw[key])
+            if value ~= nil then raw[key] = value end
+            if state.mode == "yield_after" then coroutine.yield() end
+            if state.mode == "after" then error("after commit") end
+            return value
+        end,
+    }
+    local function clock() return state.now end
+    local function elapsed() return state.elapsed end
+    local manager = L.new({adapter = adapter, clock = clock, elapsed = elapsed, ttl = 30,
+        safetyMargin = 5, saveInterval = 10, maxEntries = capacity or 8, maxInFlight = concurrency or 2})
+    return manager, adapter, raw, state
+end
+
+local m, a, raw, s = fixture()
+local initial = {Coins = 100}
+assert(m.Open("p", "owner", 1, initial) == "ok")
+initial.Coins = 999
+assert(m.Open("p", "other", 1, {}) == "exists")
+local status, data = m.Get("p")
+assert(status == "ok" and data and data.Coins == 100)
+data.Coins = 0
+local _, again = m.Get("p")
+assert(again and again.Coins == 100)
+local cycle: any = {}; cycle.self = cycle
+assert(m.Replace("p", cycle) == "invalid" and not m.Status("p").dirty)
+local change = {Coins = 80}
+assert(m.Replace("p", change) == "ok")
+change.Coins = 0
+assert(m.Step("p") == "idle" and s.writes == 1)
+s.now = 110
+assert(m.Step("p") == "ok" and raw.p.data.Coins == 80 and raw.p.revision == 2)
+assert(not m.Status("p").dirty)
+s.now = 120
+assert(m.Step("p") == "ok" and raw.p.revision == 3 and raw.p.data.Coins == 80)
+assert(raw.p.lease.expiresAt == 150)
+assert(m.Replace("p", {Coins = 70}) == "ok")
+assert(m.RequestClose("p") == "closing")
+assert(m.Replace("p", {}) == "closing" and m.Get("p") == "closing")
+assert(m.Step("p") == "closed" and raw.p.revision == 4 and raw.p.data.Coins == 70 and raw.p.lease == nil)
+assert(m.Step("p") == "closed" and s.writes == 4)
+assert(m.Forget("p"))
+assert(m.Open("p", "fresh", 1, {Coins = 0}) == "ok")
+local _, reopened = m.Get("p")
+assert(reopened and reopened.Coins == 70)
+assert(raw.p.lease.fence == 5)
+print("[PASS] Lifecycle detached data, autosave, renewal and disconnect")
+
+-- Disconnect during an in-flight acquisition must not expose defaults or reopen.
+local n, _, nr, ns = fixture()
+ns.mode = "yield_before"
+local openResult = ""
+local opening = coroutine.create(function() openResult = n.Open("p", "A", 1, {Coins = 10}) end)
+assert(coroutine.resume(opening))
+assert(coroutine.status(opening) == "suspended" and n.Status("p").busy)
+assert(n.Open("p", "B", 1, {}) == "exists")
+assert(n.Get("p") == "busy" and n.Step("p") == "busy")
+assert(n.RequestClose("p") == "closing")
+assert(n.Get("p") == "closing")
+ns.mode = ""
+assert(coroutine.resume(opening))
+assert(openResult == "closing" and n.Get("p") == "closing")
+assert(n.Step("p") == "closed" and nr.p.lease == nil and nr.p.data.Coins == 10)
+
+-- Disconnect during a committed but unacknowledged save; serialize final release.
+local q, _, qr, qs = fixture()
+assert(q.Open("p", "A", 1, {Coins = 100}) == "ok")
+assert(q.Replace("p", {Coins = 50}) == "ok")
+qs.now = 110; qs.mode = "yield_after"
+local saveResult = ""
+local saving = coroutine.create(function() saveResult = q.Step("p") end)
+assert(coroutine.resume(saving))
+assert(coroutine.status(saving) == "suspended" and qr.p.data.Coins == 50)
+assert(q.Step("p") == "busy" and q.Replace("p", {}) == "busy")
+assert(q.RequestClose("p") == "closing")
+qs.mode = ""
+assert(coroutine.resume(saving))
+assert(saveResult == "closing" and q.Get("p") == "closing")
+assert(q.Step("p") == "closed" and qr.p.data.Coins == 50 and qr.p.revision == 3)
+print("[PASS] Lifecycle overlapping operations and disconnect races")
+
+-- Missed safety margin and clock rollback fail closed without another write.
+local x, _, _, xs = fixture()
+assert(x.Open("p", "A", 1, {}) == "ok")
+xs.now = 125
+assert(x.Get("p") == "failed" and x.Status("p").reason == "lease_margin")
+assert(x.Step("p") == "failed" and xs.writes == 1)
+local y, _, _, ys = fixture()
+assert(y.Open("p", "A", 1, {}) == "ok")
+ys.now = 99
+assert(y.Get("p") == "failed" and y.Status("p").reason == "clock_invalid")
+ys.now = 110
+assert(y.Open("q", "B", 1, {}) == "clock_invalid" and ys.writes == 1)
+
+-- No automatic retries on errors, including an actual committed unknown write.
+for _, mode in {"before", "after"} do
+    local z, _, zr, zs = fixture()
+    assert(z.Open("p", "A", 1, {Coins = 100}) == "ok")
+    assert(z.Replace("p", {Coins = 60}) == "ok")
+    zs.now = 110; zs.mode = mode
+    assert(z.Step("p") == "failed" and z.Status("p").reason == "unknown")
+    assert(zr.p.data.Coins == (if mode == "after" then 60 else 100))
+    assert(z.Get("p") == "failed")
+    zs.mode = ""
+    assert(z.Step("p") == "failed" and z.RequestClose("p") == "failed")
+    assert(not z.Forget("p") and z.Open("p", "B", 1, {}) == "exists" and zs.writes == 2)
+end
+print("[PASS] Lifecycle failure quarantine, expiry and rollback")
+
+-- Global capacity and shutdown barrier, including a yielding acquisition.
+local h, _, hr, hs = fixture(2, 1)
+assert(h.Open("a", "A", 1, {Coins = 9}) == "ok")
+hs.mode = "yield_before"
+local lateResult = ""
+local late = coroutine.create(function() lateResult = h.Open("b", "B", 1, {}) end)
+assert(coroutine.resume(late))
+assert(h.Open("c", "C", 1, {}) == "capacity")
+assert(h.BeginShutdown(20))
+assert(not h.BeginShutdown(25))
+assert(h.Open("c", "C", 1, {}) == "shutdown")
+assert(h.Get("a") == "closing" and h.Step("a") == "capacity")
+local pending = h.ShutdownStatus()
+assert(#pending.pending == 2 and not pending.complete and not pending.expired)
+hs.mode = ""
+assert(coroutine.resume(late))
+assert(lateResult == "closing")
+assert(h.Step("a") == "closed" and h.Step("b") == "closed")
+assert(hr.a.lease == nil and hr.b.lease == nil)
+local completed = h.ShutdownStatus()
+assert(completed.complete and #completed.failed == 0)
+local j, _, _, js = fixture()
+assert(j.Open("p", "A", 1, {}) == "ok")
+js.now = 110; js.mode = "yield_after"
+local stalled = coroutine.create(function() j.Step("p") end)
+assert(coroutine.resume(stalled))
+assert(j.BeginShutdown(2))
+js.elapsed = 3
+local expired = j.ShutdownStatus()
+assert(expired.expired and not expired.complete and #expired.pending == 1)
+js.mode = ""
+assert(coroutine.resume(stalled))
+assert(j.Status("p").state == "failed" and j.Status("p").reason == "shutdown_deadline")
+assert(j.Step("p") == "failed" and js.writes == 2)
+assert(#j.ShutdownStatus().failed == 1)
+print("[PASS] Lifecycle shutdown admission, capacity and unresolved deadline")
+
+-- Retry only diagnostic reads, with exact delays and no writes.
+local _, adapter, _, rs = fixture()
+rs.readFailures = 2
+local delays: {number} = {}
+local function elapsed() return rs.elapsed end
+local function wait(n: number) table.insert(delays, n); rs.elapsed += n end
+local read, attempts = L.InspectWithRetry(adapter, "missing", 4, elapsed, 20, wait)
+assert(read.status == "missing" and attempts == 3 and #delays == 2 and delays[1] == 1 and delays[2] == 2 and rs.writes == 0)
+rs.readFailures = 10
+local failed, count = L.InspectWithRetry(adapter, "missing", 2, elapsed, 20, wait)
+assert(failed.status == "read_failed" and count == 2)
+local deadline, used = L.InspectWithRetry(adapter, "missing", 5, elapsed, 1, wait)
+assert(deadline.status == "deadline" and used == 1 and rs.writes == 0)
+print("[PASS] Lifecycle bounded diagnostic read retries")
+print("All lifecycle tests passed!")

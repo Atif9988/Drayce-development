@@ -97,3 +97,40 @@ local reopened = Session.Acquire(adapter, "session-demo", "server-C", unixClock,
 assert(reopened.record and reopened.record.data.Coins == 70)
 print("[PASS] Session release and reopen")
 print("Drayce session mock demo passed")
+
+-- Lifecycle smoke: fake clock, memory adapter; no production player data.
+local lifecycleNow = 100
+local lifecycle = Persistence.Lifecycle.new({adapter = adapter, clock = function() return lifecycleNow end,
+    elapsed = function() return lifecycleNow - 100 end, ttl = 30, safetyMargin = 5, saveInterval = 10,
+    maxEntries = 4, maxInFlight = 2})
+assert(lifecycle.Open("lifecycle-demo", "lifecycle-owner", 1, {Coins = 100}) == "ok")
+assert(lifecycle.Replace("lifecycle-demo", {Coins = 80}) == "ok")
+assert(lifecycle.Step("lifecycle-demo") == "idle")
+lifecycleNow = 110
+assert(lifecycle.Step("lifecycle-demo") == "ok" and stored["lifecycle-demo"].data.Coins == 80)
+lifecycleNow = 120
+assert(lifecycle.Step("lifecycle-demo") == "ok" and stored["lifecycle-demo"].lease.expiresAt == 150)
+print("[PASS] Lifecycle autosave and lease renewal")
+assert(lifecycle.Replace("lifecycle-demo", {Coins = 70}) == "ok")
+assert(lifecycle.RequestClose("lifecycle-demo") == "closing")
+assert(lifecycle.Get("lifecycle-demo") == "closing")
+assert(lifecycle.Step("lifecycle-demo") == "closed")
+assert(stored["lifecycle-demo"].data.Coins == 70 and stored["lifecycle-demo"].lease == nil)
+print("[PASS] Lifecycle disconnect and final release")
+assert(lifecycle.Open("lifecycle-failure", "failure-owner", 1, {Coins = 100}) == "ok")
+assert(lifecycle.Replace("lifecycle-failure", {Coins = 60}) == "ok")
+lifecycleNow = 130
+failAfterCommit = true
+assert(lifecycle.Step("lifecycle-failure") == "failed")
+failAfterCommit = false
+assert(lifecycle.Status("lifecycle-failure").reason == "unknown" and lifecycle.Step("lifecycle-failure") == "failed")
+assert(stored["lifecycle-failure"].data.Coins == 60)
+print("[PASS] Lifecycle uncertain write quarantine")
+assert(lifecycle.Open("lifecycle-shutdown", "shutdown-owner", 1, {Coins = 20}) == "ok")
+assert(lifecycle.BeginShutdown(20))
+assert(lifecycle.Open("new-player", "new-owner", 1, {}) == "shutdown")
+assert(lifecycle.Step("lifecycle-shutdown") == "closed")
+local shutdown = lifecycle.ShutdownStatus()
+assert(shutdown.complete and #shutdown.failed == 1)
+print("[PASS] Lifecycle shutdown admission and failure reporting")
+print("Drayce lifecycle mock demo passed")
