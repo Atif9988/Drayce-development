@@ -17,7 +17,8 @@ Baseline: [v0.4.0 experimental pre-release](https://github.com/Atif9988/Drayce-d
 - [x] Final candidate regular memory-only Studio demo passed 2026-12-27 IST, including all four lifecycle checks. Both build jobs passed; checksum manifest generated and checked in CI.
 - [x] Owner-reported downloaded candidate SHA-256 hashes match both CI-generated file hashes exactly (CI 52132075404).
 - [x] Updated candidate memory-only player-event test passed 2026-12-28 IST; pending=0, failed=0.
-- [ ] Revalidate changed live harnesses with matching package. Defer persistence workload benchmarks and hosted production qualification. Owner approval for merge and separate publication.
+- [x] Updated candidate live session write and fresh read passed 2026-12-28 IST, including metadata; atomic freshness race separately covered by CI.
+- [ ] Revalidate updated live lifecycle harness with matching package. Defer persistence workload benchmarks and hosted production qualification. Owner approval for merge and separate publication.
 
 ## Prior releases
 

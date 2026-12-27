@@ -28,6 +28,8 @@ This file records meaningful changes by version. Publication status and release 
 
 - Updated candidate memory-only player-event integration passed 2026-12-28 IST with confirmed autosave and zero pending/failed at shutdown.
 
+- Updated candidate live session write and restart read passed 2026-12-28 IST (Coins=70, revision=5, metadata preserved).
+
 ### Fixed (Phase 7 audit)
 - Confirmed no-write lifecycle admission rejection releases capacity; uncertain acquisitions remain quarantined.
 - Require a matching local snapshot token for Replace to reject stale detached edits; update all development examples. This intentionally changes the unreleased lifecycle API.
