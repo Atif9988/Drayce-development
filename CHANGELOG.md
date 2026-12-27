@@ -26,6 +26,8 @@ This file records meaningful changes by version. Publication status and release 
 
 - Final Phase 7 candidate regular memory-only Studio demo passed 2026-12-27 IST (CI 52132075404); earlier live tests are not final-candidate live revalidation.
 
+- Updated candidate memory-only player-event integration passed 2026-12-28 IST with confirmed autosave and zero pending/failed at shutdown.
+
 ### Fixed (Phase 7 audit)
 - Confirmed no-write lifecycle admission rejection releases capacity; uncertain acquisitions remain quarantined.
 - Require a matching local snapshot token for Replace to reject stale detached edits; update all development examples. This intentionally changes the unreleased lifecycle API.
