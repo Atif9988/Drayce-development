@@ -5,19 +5,16 @@ import sys
 import zipfile
 import xml.etree.ElementTree as ET
 import tomllib
+from rojo_package import EXPECTED as MODULES, verify_package
 
-MODULES = {"TableUtils", "Signal", "RateLimiter", "Retry", "DataValidator", "ResourceManager", "Persistence"}
 EXPECTED = {"wally.toml", "default.project.json", "LICENSE", "src/Utilities/init.luau"}
 EXPECTED |= {f"src/Utilities/{module}.luau" for module in MODULES}
 
 if "--verify-model" in sys.argv:
     root = ET.parse("build/wally-package.rbxmx").getroot()
     items = root.findall("./Item")
-    assert len(items) == 1 and items[0].attrib.get("class") == "ModuleScript"
-    children = items[0].findall("./Item")
-    assert len(children) == len(MODULES)
-    assert all(child.attrib.get("class") == "ModuleScript" for child in children)
-    assert {child.findtext("./Properties/string[@name='Name']") for child in children} == MODULES
+    assert len(items) == 1
+    verify_package(items[0], "drayce-development")
     print("Wally archive Rojo model structure verified")
 else:
     with zipfile.ZipFile("build/drayce-development.zip") as archive:

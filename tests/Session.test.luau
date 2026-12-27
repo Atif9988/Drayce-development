@@ -86,6 +86,21 @@ assert(S.Acquire(adapter, "corrupt", "owner", clock, 30, 1, {}).status == "corru
 assert(S.Acquire(adapter, "invalid", "owner", clock, 3601, 1, {}).status == "invalid")
 assert(S.Acquire(adapter, "invalid", "owner", function() return 0/0 end, 30, 1, {}).status == "unknown")
 assert(records.invalid == nil)
+-- A lease must leave room for its final write. Only Release can use the last revision.
+do
+    local max = 9007199254740991
+    records.full = {format = "session-v1", revision = max - 1, schemaVersion = 1, data = {Coins = 50}}
+    assert(S.Acquire(adapter, "full", "A", clock, 30, 1, {}).status == "exhausted")
+    assert(records.full.lease == nil and records.full.revision == max - 1)
+    records.near = {format = "session-v1", revision = max - 2, schemaVersion = 1, data = {}}
+    local last = S.Acquire(adapter, "near", "B", clock, 30, 1, {})
+    assert(last.record and last.record.revision == max - 1)
+    local handle = assert(S.Handle("near", last.record))
+    assert(S.Renew(adapter, handle, clock, 30).status == "exhausted")
+    assert(S.Save(adapter, handle, clock, 30, {}).status == "exhausted")
+    local done = S.Release(adapter, handle, clock, {Coins = 70})
+    assert(done.record and done.record.lease == nil and done.record.revision == max and done.record.data.Coins == 70)
+end
 -- Atomic create-only acquisition protects the legacy synthetic live harness.
 local firstFresh = S.Acquire(adapter, "fresh-only", "owner", clock, 30, 1, {Coins = 100}, true)
 assert(firstFresh.status == "ok" and firstFresh.record)

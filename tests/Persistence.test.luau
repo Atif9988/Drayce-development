@@ -58,6 +58,26 @@ local migrated = Persistence.Migrate(a, "p", current.record, 3, {
 assert(migrated.status == "ok" and migrated.record and migrated.record.schemaVersion == 3 and migrated.record.revision == 3)
 assert(stored.p.data.Coins == 21 and stored.p.data.Gems == 0)
 assert(current.record.data.Gems == nil)
+
+-- Same revision and schema do not imply that a migration started from this key's data.
+do
+    local backend, values, mode = mock()
+    local left = Persistence.Create(backend, "left", 1, {wallet = {Coins = 50}})
+    local right = Persistence.Create(backend, "right", 1, {wallet = {Coins = 1000}})
+    assert(left.record and right.record)
+    local steps = {[1] = function(data: any)
+        data.wallet.Gems = 0
+        return data
+    end}
+    assert(Persistence.Migrate(backend, "right", left.record, 2, steps).status == "conflict")
+    assert(values.right.data.wallet.Coins == 1000 and values.right.revision == 1)
+    right.record.data.wallet.Coins = 7
+    assert(Persistence.Migrate(backend, "right", right.record, 2, steps).status == "conflict")
+    assert(values.right.data.wallet.Coins == 1000 and values.right.schemaVersion == 1)
+    mode.mode = "repeat"
+    assert(Persistence.Migrate(backend, "left", left.record, 2, steps).status == "ok")
+    assert(values.left.data.wallet.Gems == 0 and left.record.data.wallet.Gems == nil)
+end
 assert(Persistence.Save(a, "p", 3, 1, {}).status == "conflict")
 assert(Persistence.Migrate(a, "p", current.record, 2, {}).status == "invalid")
 assert(Persistence.Migrate(a, "p", current.record, 2, {[1] = function() error("migration error") end}).status == "invalid")

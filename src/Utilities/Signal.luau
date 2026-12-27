@@ -44,7 +44,8 @@ function Signal.new()
             listener.callback = nil
             listener.owner = nil
         end
-        table.clear(listeners)
+        -- A long-lived signal need not retain its peak listener capacity.
+        listeners = {}
     end
 
     return signal

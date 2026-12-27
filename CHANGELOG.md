@@ -4,6 +4,14 @@ This file records meaningful changes by version. Publication status and release 
 
 ## Unreleased
 
+### Fixed
+- Plain migrations compare the original payload with the stored record on every atomic callback. A mismatched snapshot returns `conflict`.
+- Sessions reserve the last safe revision for release. Lifecycle saves and closes on the next due step at that limit.
+- Lifecycle reads and edits report terminal states after close. Completed and rejected scheduler callbacks release the coordinator.
+- Repeated rate-limit denials no longer delay a fractional refill. Clearing a limiter, pruning its last bucket and disconnecting all signal listeners release peak table capacity.
+- ResourceManager rejects malformed costs before any deduction and skips zero-cost entries without creating balances.
+- Contention checks sample the clock once per acquisition callback and stop on late results. Build checks verify the embedded utility package in every sandbox and the Wally model.
+
 ### Added
 - Experimental Persistence.Session with atomic leases, revision fencing, renewal, release and expiry takeover on dedicated session-v1 records.
 - Injected Standard DataStore method adapter with uncached reads, cancellation handling and metadata/user-ID preservation on existing keys.

@@ -2,6 +2,7 @@
 -- Optimistic single-key persistence. No background work or implicit write retries.
 local Persistence = {}
 local MAX_INT = 9007199254740991
+local MAX_LEASE_REVISION = MAX_INT - 1 -- reserve the final revision for release
 local MAX_DEPTH = 32
 local MAX_NODES = 20000
 local MAX_TEXT = 200000
@@ -109,7 +110,8 @@ function Persistence.Read(adapter: Adapter, key: string): Result
     return result("ok", record, nil)
 end
 
-local function write(adapter: Adapter, key: string, expected: number, fromSchema: number, toSchema: number, data: any): Result
+local function write(adapter: Adapter, key: string, expected: number, fromSchema: number, toSchema: number,
+    data: any, migrationBase: {[any]: any}?): Result
     checkAdapter(adapter)
     if not validKey(key) or not integer(expected, 0) or expected >= MAX_INT
         or not integer(fromSchema, 1) or not integer(toSchema, 1) or toSchema < fromSchema then
@@ -125,7 +127,8 @@ local function write(adapter: Adapter, key: string, expected: number, fromSchema
         else
             local old = decode(raw)
             if not old then decision = "corrupt"; return nil end
-            if old.revision ~= expected or old.schemaVersion ~= fromSchema then
+            if old.revision ~= expected or old.schemaVersion ~= fromSchema
+                or (migrationBase and not sameData(old.data, migrationBase)) then
                 decision = "conflict"; return nil
             end
         end
@@ -163,7 +166,10 @@ function Persistence.Migrate(adapter: Adapter, key: string, record: Record, targ
     local old = decode(record)
     if not old or not integer(target, 1) or target <= old.schemaVersion or target - old.schemaVersion > 32
         or type(migrations) ~= "table" then return result("invalid", nil, "Invalid migration range") end
-    local data = old.data
+    -- Keep the input snapshot intact for every transform, including callback replays.
+    -- Steps may edit their argument in place and the caller may edit record during I/O.
+    local copied, data = copyData(old.data)
+    if not copied then return result("invalid", nil, "Invalid migration data") end
     for version = old.schemaVersion, target - 1 do
         local step = rawget(migrations, version)
         if type(step) ~= "function" then return result("invalid", nil, "Missing migration step") end
@@ -173,7 +179,7 @@ function Persistence.Migrate(adapter: Adapter, key: string, record: Record, targ
         if not valid then return result("invalid", nil, "Invalid migrated data") end
         data = detached
     end
-    return write(adapter, key, old.revision, old.schemaVersion, target, data)
+    return write(adapter, key, old.revision, old.schemaVersion, target, data, old.data)
 end
 
 -- Separate on-disk format: never mix these keys with the v0.4 plain-record API.
@@ -275,7 +281,7 @@ function Session.Acquire(adapter: Adapter, key: string, owner: string, clock: Cl
             if not old then return "corrupt", nil end
             if old.schemaVersion ~= schemaVersion then return "schema_conflict", nil end
             if old.lease and old.lease.expiresAt > now then return "busy", nil end
-            if old.revision >= MAX_INT then return "exhausted", nil end
+            if old.revision >= MAX_LEASE_REVISION then return "exhausted", nil end
         end
         local revision = if old then old.revision + 1 else 1
         local _, data = copyData(if old then old.data else snapshot)
@@ -315,7 +321,8 @@ local function mutateSession(adapter: Adapter, handle: Handle, clock: Clock, ttl
         local lease = old.lease
         if not lease or lease.owner ~= owner or lease.fence ~= fence or lease.expiresAt <= now then return "lost", nil end
         if old.revision ~= revision or old.schemaVersion ~= schema then return "conflict", nil end
-        if old.revision >= MAX_INT then return "exhausted", nil end
+        local limit = if mode == "release" then MAX_INT else MAX_LEASE_REVISION
+        if old.revision >= limit then return "exhausted", nil end
         local _, fresh = copyData(if mode == "renew" then old.data else snapshot)
         local nextLease: Lease? = nil
         if mode ~= "release" then
@@ -522,6 +529,7 @@ function Lifecycle.new(config: LifecycleConfig)
     function api.Get(key: string): (string, {[any]: any}?, SnapshotToken?)
         local e = entries[key]
         if not e then return "missing", nil, nil end
+        if e.state == "failed" or e.state == "closed" then return e.state, nil, nil end
         if e.closing or shuttingDown then return "closing", nil, nil end
         if e.busy then return "busy", nil, nil end
         if e.state ~= "active" or not healthy(e) then return "failed", nil, nil end
@@ -531,6 +539,7 @@ function Lifecycle.new(config: LifecycleConfig)
     function api.Replace(key: string, data: {[any]: any}, expected: SnapshotToken?): string
         local e = entries[key]
         if not e then return "missing" end
+        if e.state == "failed" or e.state == "closed" then return e.state end
         if e.closing or shuttingDown then return "closing" end
         if e.busy then return "busy" end
         if e.state ~= "active" or not healthy(e) then return "failed" end
@@ -563,6 +572,8 @@ function Lifecycle.new(config: LifecycleConfig)
         if not e.closing and now < e.dueAt then return "idle" end
         if inFlight + queuedCount >= concurrency then return "capacity" end
         local handle = assert(e.handle)
+        -- At the ceiling, save the last snapshot and clear the lease in the same write.
+        if handle.revision == MAX_LEASE_REVISION then e.closing = true end
         local closing = e.closing
         reserve(e)
         local ok: boolean
@@ -622,19 +633,22 @@ function Lifecycle.new(config: LifecycleConfig)
                     queued[key] = e
                     queuedCount += 1
                     lastPumped = key
-                    local pending = true
-                    local function consume(): boolean
-                        if not pending then return false end
-                        pending = false
+                    -- Only retain the coordinator until the dispatch is consumed or rejected.
+                    local pending: ((boolean) -> ())? = function(run)
                         queued[key] = nil
                         queuedCount -= 1
-                        return true
+                        if run and entries[key] == e then api.Step(key) end
+                    end
+                    local function consume(run: boolean)
+                        local action = pending
+                        pending = nil
+                        if action then action(run) end
                     end
                     local function work()
-                        if consume() and entries[key] == e then api.Step(key) end
+                        consume(true)
                     end
                     local ok = pcall(dispatch, work)
-                    if ok then dispatched += 1 else consume() end
+                    if ok then dispatched += 1 else consume(false) end
                 end
             end
         end

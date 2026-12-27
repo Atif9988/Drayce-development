@@ -67,4 +67,66 @@ local function runScenario(failStale: boolean)
 end
 runScenario(false)
 runScenario(true)
+
+-- A slow acquisition may finish, but it must not start a save after the deadline.
+do
+    local now = 0
+    local stored: any = nil
+    local function runLate(): string
+        Harness.Run({
+            persistence = P, key = "late", owner = "owner-A", role = "A",
+            clock = function() return 1000 end, elapsed = function() return now end,
+            wait = function() error("unexpected wait") end, log = function() end,
+            adapter = {
+                read = function() return nil end,
+                update = function(_: string, transform: (any) -> any)
+                    stored = transform(stored)
+                    now = 420
+                    return stored
+                end,
+            },
+        })
+        return "unexpected success"
+    end
+    local ok, message = pcall(runLate)
+    assert(not ok and string.find(tostring(message), "deadline"))
+    assert(stored.revision == 1 and stored.data.Coins == 100, "Save started after deadline")
+end
+
+-- The active-lease check must not itself commit a takeover if a clock tick
+-- falls between checking the lease and deciding the result of the same callback.
+do
+    local now, probing = 109, false
+    local record: any = {format = "session-v1", revision = 2, schemaVersion = 1,
+        data = {Coins = 80, stage = "A-saved", a = "owner-A"},
+        lease = {owner = "owner-A", fence = 1, expiresAt = 110}}
+    local worker = coroutine.create(function()
+        Harness.Run({
+            persistence = P, key = "boundary", owner = "owner-B", role = "B",
+            clock = function()
+                local sample = now
+                if probing then now = 110 end
+                return sample
+            end,
+            elapsed = function() return 0 end, wait = function() error("unexpected wait") end,
+            log = function(line)
+                if string.find(line, "B active lease busy", 1, true) then coroutine.yield("busy") end
+            end,
+            adapter = {
+                read = function(key: string) return if key == "boundary" then record else nil end,
+                update = function(_: string, transform: (any) -> any)
+                    probing = true
+                    local candidate = transform(record)
+                    probing = false
+                    if candidate then record = candidate end
+                    return candidate
+                end,
+            },
+        })
+    end)
+    local ok, result = coroutine.resume(worker)
+    assert(record.revision == 2 and record.lease.owner == "owner-A", "Busy probe changed ownership")
+    assert(ok and result == "busy")
+    coroutine.close(worker)
+end
 print("All contention harness simulation tests passed!")

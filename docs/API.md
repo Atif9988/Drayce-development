@@ -90,10 +90,11 @@ assert(valid, table.concat(errors, ", "))
 ## ResourceManager
 
 - `ResourceManager.new(initial?)` initializes an in-memory map of resource names to nonnegative integer balances.
+- Resource names must be strings. Invalid initial balances, non-table initial values and non-string names in initialization, `Get` or `Add` raise an error.
 - `Get(name)` returns the balance, or 0 if missing.
 - `Add(name, amount)` returns the updated balance. Amount and resulting balance must be within 0 through 2^53 - 1; invalid additions throw before mutation.
 - `CanAfford(cost)` returns whether every cost is valid and affordable.
-- `Spend(cost)` returns false without deductions on invalid or unaffordable amounts; otherwise deducts all costs and returns true.
+- `CanAfford` and `Spend` return false for a non-table cost, a non-string key or any invalid or unaffordable amount. `Spend` checks the entire cost before deducting and returns true on success. Zero costs do not create missing balances.
 - `GetAll()` returns a shallow copy of the numeric balances.
 
 ```lua
