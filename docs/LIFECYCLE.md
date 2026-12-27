@@ -36,7 +36,7 @@ See examples/roblox/lifecycle-events.server.luau, built as the separate DrayceLi
 
 ## Verification
 
-Deterministic tests cover snapshots, invalid inputs, due saves and renewals, overlapping operations, disconnect during acquisition/save, rollback, missed expiry margin, before/after commit failures, capacity, shutdown admission/deadline, bounded dispatch and diagnostic read retry. The memory-only regular demo exercises four lifecycle scenarios. The separate local-only player-event example passed owner-operated Studio admission, autosave, disconnect and shutdown reporting. Live lifecycle behavior remains unverified. Prior live DataStore tests exercise only the Session API, not the new coordinator. Production needs real player-event and hosted-server tests, budgets, user-ID/privacy association, schema migration, operational recovery, and purchase idempotency. No guarantees for external side effects or server crash data preservation.
+Deterministic tests cover snapshots, invalid inputs, due saves and renewals, overlapping operations, disconnect during acquisition/save, rollback, missed expiry margin, before/after commit failures, capacity, shutdown admission/deadline, bounded dispatch and diagnostic read retry. The memory-only regular demo exercises four lifecycle scenarios. The separate local-only player-event example passed owner-operated Studio admission, autosave, disconnect and shutdown reporting. A subsequent isolated live lifecycle write/read run also passed; see the evidence and local source provenance limitation below. Prior session-only tests are separate. Production needs real player-event and hosted-server tests, budgets, user-ID/privacy association, schema migration, operational recovery, and purchase idempotency. No guarantees for external side effects or server crash data preservation.
 
 ### Recorded Studio mock verification
 
@@ -46,4 +46,8 @@ Owner-provided Roblox Studio server Output on 2026-12-27 IST at 20:18:34 confirm
 
 Owner-provided Studio server Output on 2026-12-27 IST showed PlayerAdded opening a synthetic record at 20:23:35.864, autosave confirmed at 20:23:45.088, PlayerRemoving requested close at 20:23:49.584 and BindToClose reported pending=0, failed=0 at 20:23:49.995. Earlier screenshot also showed successful admission/autosave. [CI 52124060783](https://github.com/Atif9988/Drayce-development/actions/runs/52124060783), artifact 17981961634, commit `12161666b88f99a221704e4df61b17186de69081`. Local memory-only event example; no live backend or independent local file hash/Studio build verification.
 
-See [isolated live lifecycle procedure](LIFECYCLE_LIVE_TEST.md) for the next gate.
+See [isolated live lifecycle procedure and evidence](LIFECYCLE_LIVE_TEST.md).
+
+### Recorded live lifecycle verification
+
+Owner-provided Studio logs on 2026-12-27 IST confirm live acquisition at 20:44:55, autosave Coins=80/revision=2 at 20:45:07, renewal revision=3 at 20:45:18, PlayerRemoving and final snapshot at 20:45:23, closed/pending=0/failed=0 at 20:45:24, and fresh Play-session uncached read Coins=70/revision=4/no lease at 20:46:37. Reference [CI 52126206538](https://github.com/Atif9988/Drayce-development/actions/runs/52126206538), artifact 17982618247, commit `1431a03bcabd7fb712f6c492cf77807f6817594b`. Initial run failed before acquisition with missing Lifecycle export; owner used Codex to troubleshoot the local sandbox and reran with a fresh synthetic test ID. Exact local repair, source hash and Studio version were not independently verified; successful logs are consistent with the reference harness, not proof of byte-identical local code. Hosted-server behavior, crash recovery, real-player privacy association and production readiness remain unverified.

@@ -22,10 +22,10 @@ This file records meaningful changes by version. Publication status and release 
 - Owner-operated memory-only lifecycle demo passed 2026-12-27 IST, including all four lifecycle checks; actual player-event and live lifecycle verification were pending at that point.
 
 - Owner-operated local memory-only player-event test passed on 2026-12-27 IST, including admission, autosave, disconnect and shutdown reporting (pending=0, failed=0).
-- Separate guarded live lifecycle harness added; live run pending.
+- Owner-operated guarded live lifecycle write and fresh-session read passed on 2026-12-27 IST (Coins=70, revision=4, no lease; zero pending/failed sessions). Initial local missing-export error resolved through owner-directed troubleshooting; exact local repair/source provenance not independently verified.
 
 ### Safety
-- Session keys use a separate format; v0.4 plain-record methods must not be mixed with session keys. Lifecycle is experimental and host-driven; live lifecycle, hosted-server testing, independent process identity and production readiness remain unverified.
+- Session keys use a separate format; v0.4 plain-record methods must not be mixed with session keys. Lifecycle is experimental and host-driven; hosted-server testing, independent process identity, local source provenance and production readiness remain unverified.
 
 ## [0.4.0] - 2026-12-17
 

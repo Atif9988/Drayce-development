@@ -12,7 +12,7 @@ Baseline: [v0.4.0 experimental pre-release](https://github.com/Atif9988/Drayce-d
 - [x] Experimental per-key lifecycle coordinator and bounded read retry implemented; deterministic lifecycle tests and package checks passed on 52124060783.
 - [x] Owner-operated memory-only lifecycle demo passed 2026-12-27 IST (CI 52124060783, artifact 17982221352); see docs/LIFECYCLE.md.
 - [x] Owner-operated local memory-only player-event example passed on 2026-12-27 IST; admission, autosave, disconnect and shutdown report (pending=0, failed=0).
-- [ ] Guarded isolated live lifecycle test: write, real-time autosave/renewal, close/release, fresh-session uncached read; harness implemented, owner run pending. No production claim.
+- [x] Owner-operated isolated live lifecycle logs passed 2026-12-27 IST: autosave, renewal, close/release and fresh-session uncached read (Coins=70, revision=4, no lease). Local source provenance not independently verified; see docs/LIFECYCLE_LIVE_TEST.md. No production claim.
 - [ ] Review safety and test results before release; owner approval for merge and separate publication.
 
 ## Prior releases
