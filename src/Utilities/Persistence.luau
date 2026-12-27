@@ -398,6 +398,9 @@ function Lifecycle.new(config: LifecycleConfig)
     local capacity, concurrency = config.maxEntries, config.maxInFlight
     local entries: {[string]: Entry} = {}
     local count, inFlight = 0, 0
+    local queued: {[string]: Entry} = {}
+    local queuedCount = 0
+    local lastPumped = ""
     local lastClock, lastElapsed = -1, -1
     local clockBad, elapsedBad = false, false
     local shuttingDown = false
@@ -571,10 +574,50 @@ function Lifecycle.new(config: LifecycleConfig)
     end
     function api.Forget(key: string): boolean
         local e = entries[key]
-        if not e or e.busy or e.state ~= "closed" then return false end
+        if not e or e.busy or queued[key] or e.state ~= "closed" then return false end
         entries[key] = nil
         count -= 1
         return true
+    end
+
+    -- Optional host-driven scheduler. Dispatch must be non-yielding, execute
+    -- each accepted callback once, and not expose callbacks to untrusted code.
+    -- Queued reservations avoid duplicate dispatch and bound outstanding tasks.
+    function api.Pump(dispatch: (() -> ()) -> ()): number
+        assert(type(dispatch) == "function", "Dispatch function required")
+        local keys = api.Keys()
+        local start = 1
+        for i, key in keys do
+            if key > lastPumped then start = i; break end
+        end
+        local dispatched = 0
+        for offset = 0, #keys - 1 do
+            if inFlight + queuedCount >= concurrency then break end
+            local key = keys[(start + offset - 1) % #keys + 1]
+            local e = entries[key]
+            if e and e.state == "active" and not e.busy and not queued[key] then
+                local now = healthy(e)
+                if now and (e.closing or now >= e.dueAt) then
+                    queued[key] = e
+                    queuedCount += 1
+                    lastPumped = key
+                    local pending = true
+                    local function consume(): boolean
+                        if not pending then return false end
+                        pending = false
+                        queued[key] = nil
+                        queuedCount -= 1
+                        return true
+                    end
+                    local function work()
+                        if consume() and entries[key] == e then api.Step(key) end
+                    end
+                    local ok = pcall(dispatch, work)
+                    if ok then dispatched += 1 else consume() end
+                end
+            end
+        end
+        return dispatched
     end
 
     -- Non-yielding shutdown admission barrier. Host continues pumping Step

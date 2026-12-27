@@ -1,6 +1,8 @@
 --!strict
 local P = require("../src/Utilities/Persistence")
 local L = P.Lifecycle
+-- The mock contains dynamic backend payloads. Read afresh after each yielding operation.
+local function stored(records: {[string]: any}, key: string): any return records[key] end
 
 local function fixture(capacity: number?, concurrency: number?)
     local raw: {[string]: any} = {}
@@ -29,7 +31,7 @@ local function fixture(capacity: number?, concurrency: number?)
     return manager, adapter, raw, state
 end
 
-local m, a, raw, s = fixture()
+local m, _, raw, s = fixture()
 local initial = {Coins = 100}
 assert(m.Open("p", "owner", 1, initial) == "ok")
 initial.Coins = 999
@@ -46,21 +48,21 @@ assert(m.Replace("p", change) == "ok")
 change.Coins = 0
 assert(m.Step("p") == "idle" and s.writes == 1)
 s.now = 110
-assert(m.Step("p") == "ok" and raw.p.data.Coins == 80 and raw.p.revision == 2)
+assert(m.Step("p") == "ok" and stored(raw, "p").data.Coins == 80 and stored(raw, "p").revision == 2)
 assert(not m.Status("p").dirty)
 s.now = 120
-assert(m.Step("p") == "ok" and raw.p.revision == 3 and raw.p.data.Coins == 80)
-assert(raw.p.lease.expiresAt == 150)
+assert(m.Step("p") == "ok" and stored(raw, "p").revision == 3 and stored(raw, "p").data.Coins == 80)
+assert(stored(raw, "p").lease.expiresAt == 150)
 assert(m.Replace("p", {Coins = 70}) == "ok")
 assert(m.RequestClose("p") == "closing")
 assert(m.Replace("p", {}) == "closing" and m.Get("p") == "closing")
-assert(m.Step("p") == "closed" and raw.p.revision == 4 and raw.p.data.Coins == 70 and raw.p.lease == nil)
+assert(m.Step("p") == "closed" and stored(raw, "p").revision == 4 and stored(raw, "p").data.Coins == 70 and stored(raw, "p").lease == nil)
 assert(m.Step("p") == "closed" and s.writes == 4)
 assert(m.Forget("p"))
 assert(m.Open("p", "fresh", 1, {Coins = 0}) == "ok")
 local _, reopened = m.Get("p")
 assert(reopened and reopened.Coins == 70)
-assert(raw.p.lease.fence == 5)
+assert(stored(raw, "p").lease.fence == 5)
 print("[PASS] Lifecycle detached data, autosave, renewal and disconnect")
 
 -- Disconnect during an in-flight acquisition must not expose defaults or reopen.
@@ -77,7 +79,7 @@ assert(n.Get("p") == "closing")
 ns.mode = ""
 assert(coroutine.resume(opening))
 assert(openResult == "closing" and n.Get("p") == "closing")
-assert(n.Step("p") == "closed" and nr.p.lease == nil and nr.p.data.Coins == 10)
+assert(n.Step("p") == "closed" and stored(nr, "p").lease == nil and stored(nr, "p").data.Coins == 10)
 
 -- Disconnect during a committed but unacknowledged save; serialize final release.
 local q, _, qr, qs = fixture()
@@ -87,13 +89,13 @@ qs.now = 110; qs.mode = "yield_after"
 local saveResult = ""
 local saving = coroutine.create(function() saveResult = q.Step("p") end)
 assert(coroutine.resume(saving))
-assert(coroutine.status(saving) == "suspended" and qr.p.data.Coins == 50)
+assert(coroutine.status(saving) == "suspended" and stored(qr, "p").data.Coins == 50)
 assert(q.Step("p") == "busy" and q.Replace("p", {}) == "busy")
 assert(q.RequestClose("p") == "closing")
 qs.mode = ""
 assert(coroutine.resume(saving))
 assert(saveResult == "closing" and q.Get("p") == "closing")
-assert(q.Step("p") == "closed" and qr.p.data.Coins == 50 and qr.p.revision == 3)
+assert(q.Step("p") == "closed" and stored(qr, "p").data.Coins == 50 and stored(qr, "p").revision == 3)
 print("[PASS] Lifecycle overlapping operations and disconnect races")
 
 -- Missed safety margin and clock rollback fail closed without another write.
@@ -116,7 +118,7 @@ for _, mode in {"before", "after"} do
     assert(z.Replace("p", {Coins = 60}) == "ok")
     zs.now = 110; zs.mode = mode
     assert(z.Step("p") == "failed" and z.Status("p").reason == "unknown")
-    assert(zr.p.data.Coins == (if mode == "after" then 60 else 100))
+    assert(stored(zr, "p").data.Coins == (if mode == "after" then 60 else 100))
     assert(z.Get("p") == "failed")
     zs.mode = ""
     assert(z.Step("p") == "failed" and z.RequestClose("p") == "failed")
@@ -142,7 +144,7 @@ hs.mode = ""
 assert(coroutine.resume(late))
 assert(lateResult == "closing")
 assert(h.Step("a") == "closed" and h.Step("b") == "closed")
-assert(hr.a.lease == nil and hr.b.lease == nil)
+assert(stored(hr, "a").lease == nil and stored(hr, "b").lease == nil)
 local completed = h.ShutdownStatus()
 assert(completed.complete and #completed.failed == 0)
 local j, _, _, js = fixture()
@@ -175,4 +177,29 @@ assert(failed.status == "read_failed" and count == 2)
 local deadline, used = L.InspectWithRetry(adapter, "missing", 5, elapsed, 1, wait)
 assert(deadline.status == "deadline" and used == 1 and rs.writes == 0)
 print("[PASS] Lifecycle bounded diagnostic read retries")
+-- Deferred host dispatch, bounded slots, fairness and late shutdown callback.
+local pump, _, pr, ps = fixture(4, 1)
+assert(pump.Open("a", "A", 1, {}) == "ok")
+assert(pump.Open("b", "B", 1, {}) == "ok")
+local jobs: {() -> ()} = {}
+local function dispatch(work: () -> ()) table.insert(jobs, work) end
+ps.now = 110
+assert(pump.Pump(dispatch) == 1 and #jobs == 1)
+assert(pump.Pump(dispatch) == 0 and ps.writes == 2)
+local first = assert(table.remove(jobs, 1))
+first()
+first() -- defensive at-most-once callback
+assert(ps.writes == 3 and stored(pr, "a").revision == 2)
+assert(pump.Pump(dispatch) == 1)
+assert(table.remove(jobs, 1))()
+assert(stored(pr, "b").revision == 2 and ps.writes == 4)
+ps.now = 120
+assert(pump.Pump(function() error("dispatch rejected") end) == 0)
+assert(pump.Pump(dispatch) == 1)
+assert(pump.BeginShutdown(1))
+ps.elapsed = 2
+assert(table.remove(jobs, 1))()
+assert(ps.writes == 4 and pump.ShutdownStatus().expired)
+assert(pump.Pump(dispatch) == 0)
+print("[PASS] Lifecycle bounded dispatch and late shutdown callback")
 print("All lifecycle tests passed!")
