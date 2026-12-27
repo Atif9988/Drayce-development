@@ -5,7 +5,7 @@ The test harness is separate from the regular package and live write/read demo. 
 ## Setup
 
 - Download the separate contention CI artifact and open it locally, without Play.
-- Copy only the ContentionHarness ModuleScript and ContentionTest Script into the existing isolated sandbox's ServerScriptService. Alternatively copy their source from examples/standalone/ContentionHarness.luau and examples/roblox/contention.server.luau into identically named instances. Keep the existing DrayceDevelopment package (its source is unchanged).
+- Copy only the ContentionHarness ModuleScript and ContentionTest Script into the existing isolated sandbox's ServerScriptService. Alternatively copy their source from examples/standalone/ContentionHarness.luau and examples/roblox/contention.server.luau into identically named instances. Use the matching DrayceDevelopment package from the same artifact; do not mix package versions.
 - Disable the old LiveTest script. Leave ContentionTest defaults disabled and publish this update only to the private sandbox. Verify its universe/place IDs and private access. Open two independent Studio instances of that same published place, each in edit mode. Do not use a multi-client test with only one server.
 - Configure the exact universe/place IDs, the same fresh 8–24 character TEST_ID, and ROLE "B" in one window and "A" in the other. These edits must remain local; never publish armed roles. Enable Studio API access only in this sandbox.
 - Start B first, then A promptly in the other window. Keep both Play sessions running. B polls for A's save, checks busy before expiry, waits for the real 90-second lease expiry, takes over, saves and waits for A's acknowledgement. A retains its stale handle, tries one rejected write, checks B's record and creates a separate synthetic acknowledgement. B releases, A confirms final state. No clock acceleration.
@@ -19,7 +19,7 @@ B: active lease busy; real-time expiry takeover Coins=80 rev=3 fence=3; saved Co
 
 Each process uses a 420-second polling deadline and stops on unexpected results; a single yielding backend call cannot be forcibly bounded by this deadline. B's lease lasts 120 seconds. Test ID must be fresh in the dedicated DrayceV05ContentionSandbox_v1 store. Keys intentionally retained. Do not restart an ambiguous write.
 
-CI simulates orchestration using deterministic clocks and two coroutines, including a transport-error stop path. This simulation is not real independent-server evidence. The Studio test uses real DataStore requests and Unix time but is not a hosted production server test. Player lifecycle, autosave, shutdown and production safety remain unverified.
+CI simulates orchestration using deterministic clocks and two coroutines, including a transport-error stop path. This simulation is not real independent-server evidence. The Studio test uses real DataStore requests and Unix time but is not a hosted production server test. This harness does not exercise player lifecycle, autosave or shutdown. Subsequent [isolated lifecycle tests](LIFECYCLE_LIVE_TEST.md) passed; hosted-server and production safety remain unverified.
 
 ## Recorded live run — 2026-12-27 IST
 
@@ -38,4 +38,4 @@ Owner-supplied server Output logs from the sandbox configured with two roles, fo
 
 B's takeover was logged at epoch 1798381646, three seconds after A's recorded expiry; A's save log was 90 seconds before expiry. The two logs overlap, share the same synthetic test and place identifiers, and have distinct run GUIDs. Both JobId values were blank (Studio). The owner reports using two Studio windows after disabling Team Create. No screenshot of independent OS processes, local file hash, exact Studio build, or independent privacy/API-settings verification was provided. Therefore this is an owner-operated live two-role contention pass with reported separate Studio instances, not independently verified OS-process identity or hosted-server evidence. Private IDs and run GUIDs omitted. B also reported unrelated Ropilot client socket warnings; all required server assertions and terminal success messages completed.
 
-Do not reuse the test ID. Stop both sessions, restore the unarmed configuration, and disable Studio API access when finished. The lifecycle, hosted-server, privacy and production readiness gates are still open.
+Do not reuse the test ID. Stop both sessions, restore the unarmed configuration, and disable Studio API access when finished. Subsequent isolated lifecycle evidence is recorded in [LIFECYCLE_LIVE_TEST.md](LIFECYCLE_LIVE_TEST.md). Hosted-server, privacy and production readiness gates remain open.

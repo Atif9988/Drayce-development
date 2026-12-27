@@ -51,3 +51,18 @@ See [isolated live lifecycle procedure and evidence](LIFECYCLE_LIVE_TEST.md).
 ### Recorded live lifecycle verification
 
 Owner-provided Studio logs on 2026-12-27 IST confirm live acquisition at 20:44:55, autosave Coins=80/revision=2 at 20:45:07, renewal revision=3 at 20:45:18, PlayerRemoving and final snapshot at 20:45:23, closed/pending=0/failed=0 at 20:45:24, and fresh Play-session uncached read Coins=70/revision=4/no lease at 20:46:37. Reference [CI 52126206538](https://github.com/Atif9988/Drayce-development/actions/runs/52126206538), artifact 17982618247, commit `1431a03bcabd7fb712f6c492cf77807f6817594b`. Initial run failed before acquisition with missing Lifecycle export; owner used Codex to troubleshoot the local sandbox and reran with a fresh synthetic test ID. Exact local repair, source hash and Studio version were not independently verified; successful logs are consistent with the reference harness, not proof of byte-identical local code. Hosted-server behavior, crash recovery, real-player privacy association and production readiness remain unverified.
+
+## Sizing and operational limits
+
+See [persistence sizing](BENCHMARKS.md#persistence-sizing-experimental). Pump's concurrency limit is not a request-rate budget. The host owns admission, throttling, failure recovery and scheduling. Keep the periodic cadence and payload size within measured platform budgets, and leave time to renew before the safety margin. The configured entry limit is not a demonstrated production capacity.
+
+Example of a non-yielding local edit: get the latest detached snapshot and token, validate the intended change, then call Replace with that same token. Never pair an old snapshot with a freshly fetched token. If Replace reports conflict, explicitly recompute the operation from a new snapshot rather than reusing stale data.
+
+```lua
+local status, data, token = manager.Get(key)
+if status == "ok" and data and token then
+    data.Coins += 5 -- illustrative server-authorized edit
+    local changed = manager.Replace(key, data, token)
+    -- Check changed before acknowledging this local edit; not a durable save.
+end
+```

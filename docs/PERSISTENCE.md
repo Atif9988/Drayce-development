@@ -74,3 +74,5 @@ The plain-record API has no session locks, lease renewal, autosave, player event
 - Error codes and limits: https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits
 - Caching and uncertain write verification: https://create.roblox.com/docs/cloud-services/data-stores/versioning-listing-and-caching
 - Best practices: https://create.roblox.com/docs/cloud-services/data-stores/best-practices
+
+Phase 7 defensive hardening: Create, Save and Migrate confirm the returned payload as well as the revision and schema against the detached proposal. An altered but structurally valid response is unknown, not a successful acknowledgement. A trusted adapter is still required; this check does not prove the backend committed what it returned.

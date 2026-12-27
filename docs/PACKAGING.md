@@ -24,7 +24,7 @@ local wallet = Toolkit.ResourceManager.new({Coins = 10})
 assert(wallet:Spend({Coins = 1}))
 ```
 
-The workflow also creates a downloadable CI artifact (on successful builds, retained for 14 days). It contains the model and isolated demo place, not a registry release.
+The workflow also creates a downloadable CI artifact (on successful builds, retained for 14 days). It contains exactly the binary model, demo place and SHA256SUMS for both files, not a registry release. Extract before opening. Match the workflow's source commit and verify the hashes before attaching files to a GitHub release. The checksum file is generated in the distributable build job, not the Wally job.
 
 Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" and "Drayce persistence mock demo passed" in server Output. Also expect `Drayce session mock demo passed` and `Drayce lifecycle mock demo passed`. These checks use memory only. Do not sync the demo project into an existing game.
 
@@ -66,7 +66,7 @@ With Wally 0.3.2 installed, inspect a local archive without publishing:
 wally package --output build/drayce-development.zip
 ```
 
-CI uses the pinned Wally 0.3.2 official release asset for local packaging; GitHub did not expose a published SHA-256 digest for that older asset, so its integrity is not independently checksum-verified. No Wally credentials or publish command are used. The archive check enforces an exact allowlist and compares packaged source bytes with the checkout; Rojo builds the extracted archive separately.
+CI uses the pinned Wally 0.3.2 official release asset for local packaging; GitHub did not expose a published SHA-256 digest for that older asset, so its integrity is not independently checksum-verified. Wally runs in a separate compatibility job on its own fresh runner and checkout, with read-only repository access, no shared caches and no artifact upload or download. It cannot write to the distributable build job's workspace. No Wally credentials or publish command are used. Isolation reduces artifact contamination risk but does not authenticate the Wally executable. The archive check enforces an exact allowlist and compares packaged source bytes with the checkout; Rojo builds the extracted archive separately.
 
 Wally release page: https://github.com/UpliftGames/wally/releases/tag/v0.3.2
 

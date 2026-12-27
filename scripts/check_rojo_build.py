@@ -7,6 +7,11 @@ EXPECTED = {"TableUtils", "Signal", "RateLimiter", "Retry", "DataValidator", "Re
 def name(item):
     return item.findtext("./Properties/string[@name='Name']")
 
+def source(item):
+    matches = [p for p in item.findall("./Properties/*") if p.attrib.get("name") == "Source"]
+    assert len(matches) == 1
+    return matches[0].text
+
 def verify_package(item):
     assert item.attrib.get("class") == "ModuleScript"
     assert name(item) == "DrayceDevelopment"
@@ -14,6 +19,9 @@ def verify_package(item):
     assert {name(child) for child in children} == EXPECTED
     assert all(child.attrib.get("class") == "ModuleScript" for child in children)
     assert len(children) == len(EXPECTED)
+    assert source(item) == Path('src/Utilities/init.luau').read_text()
+    for child in children:
+        assert source(child) == Path(f'src/Utilities/{name(child)}.luau').read_text(), name(child)
 
 model = ET.parse(Path("build/DrayceDevelopment.rbxmx")).getroot()
 roots = model.findall("./Item")
@@ -28,4 +36,5 @@ assert len(package) == 1
 verify_package(package[0])
 scripts = [item for item in children if name(item) == "Demo"]
 assert len(scripts) == 1 and scripts[0].attrib.get("class") == "Script"
-print("Rojo model and demo instance structure verified")
+assert source(scripts[0]) == Path("examples/roblox/demo.server.luau").read_text()
+print("Rojo model and demo instance structure and embedded source verified")

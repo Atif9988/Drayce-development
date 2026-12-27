@@ -69,6 +69,15 @@ local function copyData(input: any): (boolean, any)
     return pcall(visit, input, 1)
 end
 
+local function sameData(a: any, b: any): boolean
+    if type(a) ~= type(b) then return false end
+    if type(a) ~= "table" then return a == b end
+    for k, v in next, a do if not sameData(v, b[k]) then return false end end
+    for k in next, b do if a[k] == nil then return false end end
+    return true
+end
+
+
 local function decode(raw: any): Record?
     if type(raw) ~= "table" or getmetatable(raw) ~= nil then return nil end
     for key in next, raw do
@@ -132,7 +141,8 @@ local function write(adapter: Adapter, key: string, expected: number, fromSchema
         return result(decision, nil, nil)
     end
     local saved = decode(raw)
-    if decision ~= "write" or not saved or saved.revision ~= expected + 1 or saved.schemaVersion ~= toSchema then
+    if decision ~= "write" or not saved or saved.revision ~= expected + 1 or saved.schemaVersion ~= toSchema
+        or not sameData(saved.data, snapshot) then
         return result("unknown", nil, "Unexpected adapter response")
     end
     return result("ok", saved, nil)
@@ -203,13 +213,6 @@ local function sessionResult(status: string, record: SessionRecord?): SessionRes
     return {status = status, record = record}
 end
 
-local function sameData(a: any, b: any): boolean
-    if type(a) ~= type(b) then return false end
-    if type(a) ~= "table" then return a == b end
-    for k, v in next, a do if not sameData(v, b[k]) then return false end end
-    for k in next, b do if a[k] == nil then return false end end
-    return true
-end
 
 local function equalRecord(a: SessionRecord, b: SessionRecord): boolean
     return a.revision == b.revision and a.schemaVersion == b.schemaVersion

@@ -29,6 +29,10 @@ This file records meaningful changes by version. Publication status and release 
 - Require a matching local snapshot token for Replace to reject stale detached edits; update all development examples. This intentionally changes the unreleased lifecycle API.
 - Atomic create-only Session.Acquire option prevents legacy live harness reuse races, including callback replay.
 
+- Isolate unverified-digest Wally compatibility tooling from distributable CI artifacts; generate SHA-256 manifest for the model and demo.
+- Confirm plain persistence payloads alongside revision/schema; report unexpected responses as unknown.
+- Clarify sizing, earlier live evidence and release verification boundaries.
+
 ### Safety
 - Session keys use a separate format; v0.4 plain-record methods must not be mixed with session keys. Lifecycle is experimental and host-driven; hosted-server testing, independent process identity, local source provenance and production readiness remain unverified.
 
