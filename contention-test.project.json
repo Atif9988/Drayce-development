@@ -1,0 +1,18 @@
+{
+  "name": "DrayceContentionSandbox",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "DrayceDevelopment": {
+        "$path": "src/Utilities"
+      },
+      "ContentionHarness": {
+        "$path": "examples/standalone/ContentionHarness.luau"
+      },
+      "ContentionTest": {
+        "$path": "examples/roblox/contention.server.luau"
+      }
+    }
+  }
+}

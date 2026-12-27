@@ -1,16 +1,22 @@
-# Next integration gate — independent Studio-server contention
+# Independent Studio-server contention — v0.5.0
 
-Planned test, not executed. Use the same isolated private test universe only, a fresh synthetic key namespace, and two distinct Studio server processes. Do not run in an existing game, reuse the previous write-test ID, or reset a stored key. Keep API access off between test sessions. This gate tests Roblox's real backend from independent Studio server processes, not hosted production servers.
+The test harness is separate from the regular package and live write/read demo. It is disabled by default and not yet live-tested. Use only the existing isolated private DataStore sandbox, with synthetic records. Never use a production universe or previously used test ID. No real player data is involved.
 
-## Acceptance criteria
+## Setup
 
-1. Process A acquires a fresh session with a unique owner, real Unix clock, bounded lease, and initial synthetic balance; confirms a conditional save.
-2. Process B uses a different owner and confirms the active session is busy. It waits for real expiry without altering the clock or refreshing A's lease.
-3. B takes ownership after expiry with a higher fence, retains A's last confirmed balance, and saves a new value.
-4. A retains its original handle and attempts a stale conditional write after observing B's takeover. The protocol rejects it; inspect confirms B's data remains intact.
-5. B releases with the final value; an uncached inspection confirms the record and no lease. Record independent process markers, actual timestamps, fences and revisions in both logs.
-6. Stop on unknown or unexpected status; no blind retries or cleanup. Bounded polling and test deadlines are required. Disable API access after the test.
+- Download the separate contention CI artifact and open it locally, without Play.
+- Copy only the ContentionHarness ModuleScript and ContentionTest Script into the existing isolated sandbox's ServerScriptService. Alternatively copy their source from examples/standalone/ContentionHarness.luau and examples/roblox/contention.server.luau into identically named instances. Keep the existing DrayceDevelopment package (its source is unchanged).
+- Disable the old LiveTest script. Leave ContentionTest defaults disabled and publish this update only to the private sandbox. Verify its universe/place IDs and private access. Open two independent Studio instances of that same published place, each in edit mode. Do not use a multi-client test with only one server.
+- Configure the exact universe/place IDs, the same fresh 8–24 character TEST_ID, and ROLE "B" in one window and "A" in the other. These edits must remain local; never publish armed roles. Enable Studio API access only in this sandbox.
+- Start B first, then A promptly in the other window. Keep both Play sessions running. B polls for A's save, checks busy before expiry, waits for the real 90-second lease expiry, takes over, saves and waits for A's acknowledgement. A retains its stale handle, tries one rejected write, checks B's record and creates a separate synthetic acknowledgement. B releases, A confirms final state. No clock acceleration.
+- Capture both server Outputs including role, test ID, run GUID, timestamps, fences and revisions. Separate Studio windows/process evidence is necessary: GUIDs alone do not prove independent processes. Stop both on any error; do not repeat with the same ID. No automatic write retries, deletion, or cleanup. Disable API access afterward; discard armed local edits or reset configuration before saving.
 
-A dedicated guarded harness and manual launch procedure must be reviewed before this gate is executed. Two players in one Studio server are not two independent processes. If independent Studio instances cannot be used, do not mark this gate as passed; a separately reviewed private hosted test may be needed.
+## Acceptance
 
-After this gate, design a serialized per-key lifecycle layer with fail-closed state, bounded read retries, renewal/autosave scheduling, disconnect handling and bounded shutdown. These are distinct from the existing low-level protocol; no production readiness claim.
+A: saved Coins=80 rev=2 fence=1; stale write rejected and B's Coins=60 rev=4 intact; observed final Coins=70 rev=5 no lease; role A passed.
+
+B: active lease busy; real-time expiry takeover Coins=80 rev=3 fence=3; saved Coins=60 rev=4; released Coins=70 rev=5 no lease; role B passed.
+
+Each process uses a 420-second polling deadline and stops on unexpected results; a single yielding backend call cannot be forcibly bounded by this deadline. B's lease lasts 120 seconds. Test ID must be fresh in the dedicated DrayceV05ContentionSandbox_v1 store. Keys intentionally retained. Do not restart an ambiguous write.
+
+CI simulates orchestration using deterministic clocks and two coroutines, including a lost-response stop path. This simulation is not real independent-server evidence. The Studio test uses real DataStore requests and Unix time but is not a hosted production server test. Player lifecycle, autosave, shutdown and production safety remain unverified.

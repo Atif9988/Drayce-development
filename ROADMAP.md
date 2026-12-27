@@ -8,7 +8,7 @@ Baseline: [v0.4.0 experimental pre-release](https://github.com/Atif9988/Drayce-d
 - [x] Verify injected Roblox DataStore method adapter contract and metadata preservation with mocks.
 - [x] Owner-operated memory-only Studio session demo passed 2026-12-18 IST; CI run 50111588015, artifact 17141997728.
 - [x] Owner-operated live backend write and fresh Play-session read passed on 2026-12-27 IST in an isolated published sandbox; see docs/LIVE_TEST.md.
-- [ ] Independent Studio-server contention with real-time expiry and stale owner rejection (docs/CONTENTION_TEST.md); hosted Roblox server testing remains separate.
+- [ ] Independent Studio-server contention with real-time expiry and stale owner rejection: guarded harness implemented; actual two-process run pending (docs/CONTENTION_TEST.md). Hosted Roblox server testing remains separate.
 - [ ] Design per-key serialized lifecycle, controlled read retries, autosave, disconnect and bounded shutdown; do not claim production readiness.
 - [ ] Review safety and test results before release; owner approval for merge and separate publication.
 

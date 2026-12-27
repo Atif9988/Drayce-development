@@ -9,6 +9,7 @@ This file records meaningful changes by version. Publication status and release 
 - Injected Standard DataStore method adapter with uncached reads, cancellation handling and metadata/user-ID preservation on existing keys.
 - Session and adapter contract regression tests plus memory-only Studio demo.
 - Separate, disabled-by-default live DataStore sandbox and restart-read test procedure.
+- Guarded independent Studio-server contention harness, separate artifact and deterministic orchestration/failure tests; actual contention run pending.
 
 ### Verification
 - Owner-operated Studio session mock passed on 2026-12-18 IST.
