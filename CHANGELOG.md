@@ -11,10 +11,11 @@ This file records meaningful changes by version. Publication status and release 
 - Separate, disabled-by-default live DataStore sandbox and restart-read test procedure.
 
 ### Verification
-- Owner-operated Studio session mock passed on 2026-12-18 IST. Live harness execution remains pending.
+- Owner-operated Studio session mock passed on 2026-12-18 IST.
+- Isolated live DataStore write and fresh Play-session read passed on 2026-12-27 IST, including Coins=70, revision=5 and metadata persistence. Expiry was simulated.
 
 ### Safety
-- Session keys use a separate format; v0.4 plain-record methods must not be mixed with session keys. No automated lifecycle or live service test yet.
+- Session keys use a separate format; v0.4 plain-record methods must not be mixed with session keys. No automated lifecycle yet. Independent-server contention and real-time expiry remain unverified.
 
 ## [0.4.0] - 2026-12-17
 

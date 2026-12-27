@@ -29,7 +29,7 @@ An independent open-source Roblox and Luau development toolkit focused on reusab
 
 ## Installation
 
-For Roblox release builds, check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for the importable model and demo place, or build locally using [Packaging](docs/PACKAGING.md). The package is not published on Wally. v0.4.0 adds an experimental persistence module. v0.5.0 development introduces experimental session fencing and an injected Roblox DataStore adapter. The owner-operated v0.4.0 persistence and v0.5.0 session memory-only demos passed; live DataStore integration and production player lifecycle are not verified. See its safety boundaries before use.
+For Roblox release builds, check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for the importable model and demo place, or build locally using [Packaging](docs/PACKAGING.md). The package is not published on Wally. v0.4.0 adds an experimental persistence module. v0.5.0 development introduces experimental session fencing and an injected Roblox DataStore adapter. The owner-operated v0.4.0 persistence and v0.5.0 session memory-only demos passed; a limited isolated live DataStore write/read test also passed. Independent-server contention and production player lifecycle are not verified. See its safety boundaries before use.
 
 ### Manual installation
 
@@ -62,7 +62,7 @@ print(resources:Get("Coins"))
 
 - [API reference](docs/API.md)
 - [Persistence design and safety boundaries](docs/PERSISTENCE.md)
-- [Session safety](docs/SESSIONS.md) and [isolated live test procedure](docs/LIVE_TEST.md)
+- [Session safety](docs/SESSIONS.md) and [isolated live test procedure](docs/LIVE_TEST.md) and [contention test](docs/CONTENTION_TEST.md)
 - [Packaging](docs/PACKAGING.md) and [benchmarks](docs/BENCHMARKS.md)
 - [Local verification](docs/TESTING.md)
 - [Roblox Studio smoke test](docs/STUDIO_TESTING.md)

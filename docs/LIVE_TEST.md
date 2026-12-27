@@ -13,3 +13,12 @@ This separate place is disabled by default and is **not** the normal demo. Do no
 The write phase tests actual DataStore requests, cancellation, revision checks, save/renew, release, uncached read, and metadata preservation using synthetic records. Lease expiry is simulated using an injected advanced clock, not real independent server timing. The read phase checks storage across a new Studio Play session. This does not test two independent Roblox servers, request throttling, user-ID association, automatic saves, shutdown, or production readiness. Test keys intentionally remain in the isolated store; no automated removal.
 
 Roblox docs: https://create.roblox.com/docs/cloud-services/data-stores and https://create.roblox.com/docs/reference/engine/classes/GlobalDataStore.
+
+## Recorded live verification — 2026-12-27 IST
+
+Owner-provided Studio server Output screenshots for the separate sandbox built by [CI 50130459816](https://github.com/Atif9988/Drayce-development/actions/runs/50130459816), artifact 17151514075, commit `5ed0c2bd2b5987403ff08ad54e43d9b93f42aa1f`, showed:
+
+- Write phase: four PASS lines covering live acquire/cancellation, save/renew/stale fencing (simulated clock), release/uncached read, metadata preservation, followed by the write phase pass.
+- Fresh Play-session read: persisted Coins=70 and revision=5, persisted metadata, and the read phase pass.
+
+Both outputs showed the same test ID and universe/place IDs; private experience identifiers are intentionally omitted from public documentation. The exact Studio build, local file hash, and API settings/privacy were not independently verified. This is evidence of a live single-server integration test, not independent-server contention, user-ID association, production reliability or full server shutdown recovery. The sandbox should have Studio API access disabled when testing ends. No test keys were removed by the harness.
