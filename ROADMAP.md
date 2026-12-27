@@ -15,7 +15,8 @@ Baseline: [v0.4.0 experimental pre-release](https://github.com/Atif9988/Drayce-d
 - [x] Owner-operated isolated live lifecycle logs passed 2026-12-27 IST: autosave, renewal, close/release and fresh-session uncached read (Coins=70, revision=4, no lease). Local source provenance not independently verified; see docs/LIFECYCLE_LIVE_TEST.md. No production claim.
 - [x] Phase 7 audit findings F1–F3 addressed and regression-tested (CI 52131424931). Full audit reviewed: F4 Wally isolation, F5 plain payload confirmation, F6 sizing guidance and F7 documentation/manifest remediation implemented; both isolated CI jobs passed (52132075404).
 - [x] Final candidate regular memory-only Studio demo passed 2026-12-27 IST, including all four lifecycle checks. Both build jobs passed; checksum manifest generated and checked in CI.
-- [ ] Verify downloaded candidate checksums and revalidate changed live/event harnesses with matching package. Defer persistence workload benchmarks and hosted production qualification. Owner approval for merge and separate publication.
+- [x] Owner-reported downloaded candidate SHA-256 hashes match both CI-generated file hashes exactly (CI 52132075404).
+- [ ] Revalidate changed live/event harnesses with matching package. Defer persistence workload benchmarks and hosted production qualification. Owner approval for merge and separate publication.
 
 ## Prior releases
 
