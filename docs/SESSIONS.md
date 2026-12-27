@@ -1,6 +1,6 @@
 # Session safety (experimental v0.5.0)
 
-This is a low-level, server-only lease protocol, not a production player manager. It has no scheduler, write retries or player connections. A limited single-server live integration test has passed. Do not use it for production data.
+This is a low-level, server-only lease protocol, not a production player manager. It has no scheduler, write retries or player connections. Limited live write/read and owner-operated two-role contention tests have passed. Do not use it for production data.
 
 ## Dedicated format and contract
 
@@ -31,10 +31,10 @@ Only call from trusted server code in an isolated test experience. Construction 
 
 CI [50111588015](https://github.com/Atif9988/Drayce-development/actions/runs/50111588015) passed all runtime and static checks after correcting the frozen handle type. Owner-provided Studio Output on 2026-12-18 IST for artifact 17141997728, commit `d9a71c16a4af945dd70e655dcce196644466f50f`, shows the original demo, persistence mock demo, session ownership/save, expiry takeover/stale fencing, release/reopen and final session mock pass. Exact Studio build and local file hash not recorded.
 
-The [isolated live harness](LIVE_TEST.md) is separate and disabled by default. Owner-operated live write and fresh Play-session read passed on 2026-12-27 IST (Coins=70, revision=5, metadata retained). Expiry was simulated; actual independent-server contention is pending.
+The [isolated live harness](LIVE_TEST.md) is separate and disabled by default. Owner-operated live write and fresh Play-session read passed on 2026-12-27 IST (Coins=70, revision=5, metadata retained). Expiry was simulated in that test. A separate owner-operated live two-role contention run on 2026-12-27 then passed real-time expiry, stale fencing and final release (Coins=70, revision=5). Separate Studio instances reported; process identity not independently verified. See [contention evidence](CONTENTION_TEST.md).
 
 ## Release gates
 
-The isolated live harness verified return/cancellation, metadata, read after write and persistence across Play sessions. Before broader live integration claims, verify two independent server processes with real-time expiry takeover and stale owner rejection; see [contention test](CONTENTION_TEST.md). Before production claims, add per-key serialized lifecycle, bounded read retries with backoff, autosave/renewal scheduling, disconnect/shutdown deadlines, explicit failure recovery and privacy handling. No blind write retry. No production game data.
+The isolated live harness verified return/cancellation, metadata, read after write and persistence across Play sessions. The two-role live test also passed real-time expiry takeover and stale-owner rejection. Independent OS-process identity and hosted-server behavior remain unverified; see [contention test](CONTENTION_TEST.md). Before production claims, add per-key serialized lifecycle, bounded read retries with backoff, autosave/renewal scheduling, disconnect/shutdown deadlines, explicit failure recovery and privacy handling. No blind write retry. No production game data.
 
 References: [GlobalDataStore](https://create.roblox.com/docs/reference/engine/classes/GlobalDataStore), [DataStoreGetOptions](https://create.roblox.com/docs/reference/engine/classes/DataStoreGetOptions), [DataStore best practices](https://create.roblox.com/docs/cloud-services/data-stores/best-practices).

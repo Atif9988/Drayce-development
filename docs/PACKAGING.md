@@ -1,6 +1,6 @@
 # Installation and packaging (v0.5.0 development)
 
-Check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status and downloadable assets. v0.5.0 adds experimental session operations to Persistence, with limited isolated live write/restart-read verification completed; independent-server testing pending. Wally is not published.
+Check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status and downloadable assets. v0.5.0 adds experimental session operations to Persistence, with limited isolated live write/restart-read verification completed; owner-operated two-role contention passed; independent process identity and hosted-server behavior remain unverified. Wally is not published.
 
 ## Manual installation
 
@@ -32,7 +32,7 @@ Alternatively open the generated demo place and press Play; expect "Drayce packa
 
 - Owner-operated session mock passed 2026-12-18 IST using [CI artifact 17141997728](https://github.com/Atif9988/Drayce-development/actions/runs/50111588015/artifacts/17141997728), commit `d9a71c16a4af945dd70e655dcce196644466f50f`.
 - All three session checks and both earlier demos passed in server Output. Memory only; no live DataStore test.
-- Separate guarded [live integration harness](LIVE_TEST.md) is not part of the regular model/demo distribution. On 2026-12-27 IST, the owner-operated live write and fresh Play-session read passed (Coins=70, revision=5, metadata preserved). Actual independent-server contention is pending.
+- Separate guarded [live integration harness](LIVE_TEST.md) is not part of the regular model/demo distribution. On 2026-12-27 IST, the owner-operated live write and fresh Play-session read passed (Coins=70, revision=5, metadata preserved). A separate owner-operated live two-role contention test also passed real expiry and stale owner rejection, final Coins=70, revision=5, no lease. See [evidence and limitations](CONTENTION_TEST.md).
 
 ### Recorded Studio verification — v0.4.0
 

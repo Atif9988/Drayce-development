@@ -9,14 +9,15 @@ This file records meaningful changes by version. Publication status and release 
 - Injected Standard DataStore method adapter with uncached reads, cancellation handling and metadata/user-ID preservation on existing keys.
 - Session and adapter contract regression tests plus memory-only Studio demo.
 - Separate, disabled-by-default live DataStore sandbox and restart-read test procedure.
-- Guarded independent Studio-server contention harness, separate artifact and deterministic orchestration/failure tests; actual contention run pending.
+- Guarded independent Studio-server contention harness, separate artifact and deterministic orchestration/failure tests; owner-operated live contention run passed.
 
 ### Verification
 - Owner-operated Studio session mock passed on 2026-12-18 IST.
-- Isolated live DataStore write and fresh Play-session read passed on 2026-12-27 IST, including Coins=70, revision=5 and metadata persistence. Expiry was simulated.
+- Isolated live DataStore write and fresh Play-session read passed on 2026-12-27 IST, including Coins=70, revision=5 and metadata persistence. Expiry was simulated in that test.
+- Owner-operated two-role live contention passed on 2026-12-27 IST, including actual expiry, higher fence acquisition, rejected stale write and final Coins=70/revision=5/no lease. Separate Studio instances reported; process identity not independently verified.
 
 ### Safety
-- Session keys use a separate format; v0.4 plain-record methods must not be mixed with session keys. No automated lifecycle yet. Independent-server contention and real-time expiry remain unverified.
+- Session keys use a separate format; v0.4 plain-record methods must not be mixed with session keys. No automated lifecycle yet. Hosted-server testing, independent process identity and production lifecycle remain unverified.
 
 ## [0.4.0] - 2026-12-17
 
