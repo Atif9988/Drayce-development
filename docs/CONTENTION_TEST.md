@@ -19,4 +19,4 @@ B: active lease busy; real-time expiry takeover Coins=80 rev=3 fence=3; saved Co
 
 Each process uses a 420-second polling deadline and stops on unexpected results; a single yielding backend call cannot be forcibly bounded by this deadline. B's lease lasts 120 seconds. Test ID must be fresh in the dedicated DrayceV05ContentionSandbox_v1 store. Keys intentionally retained. Do not restart an ambiguous write.
 
-CI simulates orchestration using deterministic clocks and two coroutines, including a lost-response stop path. This simulation is not real independent-server evidence. The Studio test uses real DataStore requests and Unix time but is not a hosted production server test. Player lifecycle, autosave, shutdown and production safety remain unverified.
+CI simulates orchestration using deterministic clocks and two coroutines, including a transport-error stop path. This simulation is not real independent-server evidence. The Studio test uses real DataStore requests and Unix time but is not a hosted production server test. Player lifecycle, autosave, shutdown and production safety remain unverified.

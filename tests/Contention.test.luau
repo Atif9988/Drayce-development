@@ -39,6 +39,7 @@ local function runScenario(failStale: boolean)
                 if not ok then
                     errors += 1
                 elseif coroutine.status(co) ~= "dead" then
+                    assert(type(waitFor) == "number")
                     due[i] = now + waitFor
                 end
             end
@@ -58,10 +59,10 @@ local function runScenario(failStale: boolean)
         assert(errors == 0)
         assert(records["cont-fresh"].revision == 5 and records["cont-fresh"].lease == nil)
         assert(records["cont-fresh"].data.Coins == 70)
-        assert(string.find(output, "B active lease busy", 1, true))
-        assert(string.find(output, "A stale write rejected", 1, true))
-        assert(string.find(output, "contention role A passed", 1, true))
-        assert(string.find(output, "contention role B passed", 1, true))
+        assert(string.find(output, "B active lease busy", 1, true) ~= nil)
+        assert(string.find(output, "A stale write rejected", 1, true) ~= nil)
+        assert(string.find(output, "contention role A passed", 1, true) ~= nil)
+        assert(string.find(output, "contention role B passed", 1, true) ~= nil)
     end
 end
 runScenario(false)
