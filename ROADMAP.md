@@ -1,14 +1,14 @@
 # Development roadmap
 
-Baseline: [v0.5.0 experimental pre-release](https://github.com/Atif9988/Drayce-development/releases/tag/v0.5.0), published 2026-12-28 IST, tag commit `b83d5617ebe1e302023bb28a0c6902119029ff51`; three release assets confirmed. v0.3.0 remains latest regular release.
+Baseline: [v0.5.1 experimental pre-release](https://github.com/Atif9988/Drayce-development/releases/tag/v0.5.1), published 2026-12-28 IST, tag commit `1ccf445310982200bdefdc37e7bd0e5ad26e7c6b`; three release assets confirmed. v0.3.0 remains latest regular release.
 
-## v0.5.1 — Reliability and safety patch (unreleased)
+## v0.5.1 — Reliability and safety patch (published experimental pre-release)
 
 - [x] Independent audit and twelve reported fixes; full report and code changes reviewed.
 - [x] Eleven standalone suites and both isolated CI jobs passed at audit commit 9e0a85a; no Luau analyzer warnings.
 - [x] Updated version metadata and release documentation; candidate CI 52175574278 passed both jobs.
-- [x] Targeted owner-operated live session write and restart read passed 2026-12-28 IST. Repeated live lifecycle/contention tests deferred at owner direction (deterministic regressions and reported local Studio audit retained as evidence). Candidate CI-generated hashes recorded; final downloaded release-file comparison remains pending.
-- [ ] Explicit merge approval, main CI, tag and asset verification, and separate experimental publication approval.
+- [x] Targeted owner-operated live session write and restart read passed 2026-12-28 IST. Repeated live lifecycle/contention tests deferred at owner direction (deterministic regressions and reported local Studio audit retained as evidence). Candidate CI-generated hashes recorded.
+- [x] Owner approved [PR #5](https://github.com/Atif9988/Drayce-development/pull/5) merge; [main CI 52177398044](https://github.com/Atif9988/Drayce-development/actions/runs/52177398044) passed. Owner-reported downloaded model and demo SHA-256 hashes match the published asset digests; the tag and all three release assets were verified. Published separately as an experimental pre-release on 2026-12-28 IST.
 
 ## v0.5.0 — DataStore integration and session safety (published)
 
