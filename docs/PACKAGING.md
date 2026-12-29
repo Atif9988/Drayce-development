@@ -1,6 +1,6 @@
-# Installation and packaging (v0.5.1 development)
+# Installation and packaging (v0.5.1 experimental pre-release)
 
-Check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for publication status and downloadable assets. v0.5.0 adds experimental session operations to Persistence, with limited isolated live write/restart-read verification completed; owner-operated two-role contention passed; independent process identity and hosted-server behavior remain unverified. Wally is not published. v0.5.0 was published as an experimental pre-release on 2026-12-28 IST; v0.5.1 is an unreleased reliability patch.
+Download the published [v0.5.1 experimental pre-release](https://github.com/Atif9988/Drayce-development/releases/tag/v0.5.1) from GitHub. It includes `DrayceDevelopment.rbxm`, `DrayceDevelopmentDemo.rbxlx` and the `SHA256SUMS` manifest; verify both downloadable files against the manifest before importing. v0.3.0 remains the latest regular release. Check [GitHub Releases](https://github.com/Atif9988/Drayce-development/releases) for other versions. v0.5.0 adds experimental session operations to Persistence, with limited isolated live write/restart-read verification completed; owner-operated two-role contention passed; independent process identity and hosted-server behavior remain unverified. Wally is not published. v0.5.0 was published as an experimental pre-release on 2026-12-28 IST; v0.5.1 was published as an experimental reliability patch on 2026-12-28 IST.
 
 ## Manual installation
 
@@ -29,6 +29,15 @@ The workflow also creates a downloadable CI artifact (on successful builds, reta
 Alternatively open the generated demo place and press Play; expect "Drayce package demo passed" and "Drayce persistence mock demo passed" in server Output. Also expect `Drayce session mock demo passed` and `Drayce lifecycle mock demo passed`. These checks use memory only. Do not sync the demo project into an existing game.
 
 A separate local-only player-event example (`DrayceLifecycleEvents.rbxlx`) demonstrates host scheduling and player event callbacks with memory storage. Do not publish this place or enable API services. See [Lifecycle](LIFECYCLE.md).
+
+### v0.5.1 release verification
+
+[Main CI 52177398044](https://github.com/Atif9988/Drayce-development/actions/runs/52177398044) passed for tag commit `1ccf445310982200bdefdc37e7bd0e5ad26e7c6b`. The published pre-release contains all three release assets. Owner-reported downloaded SHA-256 hashes matched the GitHub release asset digests:
+
+- `DrayceDevelopment.rbxm`: `0a6b56d283532f53c8aba56052d0a72fbb1db263f800bc4ddc9a24d7ddca974e`
+- `DrayceDevelopmentDemo.rbxlx`: `d68bdc18eb45d3b7443602d43aea7acaade2a962b2cf3b2b49ae77fcde1231bb4`
+
+These checks establish release-file integrity, not production readiness.
 
 ### v0.5.1 candidate verification
 

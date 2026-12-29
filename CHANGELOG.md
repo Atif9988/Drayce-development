@@ -4,6 +4,8 @@ This file records meaningful changes by version. Publication status and release 
 
 ## Unreleased
 
+## [0.5.1] - 2026-12-28 (experimental pre-release)
+
 ### Fixed
 - Plain migrations compare the original payload with the stored record on every atomic callback. A mismatched snapshot returns `conflict`.
 - Sessions reserve the last safe revision for release. Lifecycle saves and closes on the next due step at that limit.
@@ -14,8 +16,10 @@ This file records meaningful changes by version. Publication status and release 
 
 ### Verification and compatibility
 - Owner-supplied independent audit of published v0.5.0 identified twelve defects (one high, five medium, six low; no critical identified within scope). Fix commit `9e0a85a978c2de9410929bb2e532313768fa99c9`, [PR #5](https://github.com/Atif9988/Drayce-development/pull/5), [CI 52174680641](https://github.com/Atif9988/Drayce-development/actions/runs/52174680641): eleven standalone suites and static analysis of 21 files passed; both CI jobs passed. The audit reports ten Studio-compatible suites, memory-only demos and events, forced-GC cleanup checks, rejection of four intentionally incomplete sandbox builds, and no Gitleaks pattern matches across fetched history/proposed changes and 284 distinct file versions. Local audit execution, exact Studio/runtime provenance and credential scan are not independently reproduced here; pattern scanning is not proof of absence of secrets. No live DataStore or hosted-server tests were performed by that audit.
-- Stored formats unchanged. Pass the unchanged Read snapshot into Migrate; apply edits inside migration steps. Get/Replace report terminal closed/failed states. Resource names must be strings. The last safe revision is reserved for release. Wally remains private. Targeted live session verification passed; repeated live lifecycle and contention testing deferred. Publication pending.
+- Stored formats unchanged. Pass the unchanged Read snapshot into Migrate; apply edits inside migration steps. Get/Replace report terminal closed/failed states. Resource names must be strings. The last safe revision is reserved for release. Wally remains private. Targeted live session verification passed; repeated live lifecycle and contention testing deferred.
 - Owner-provided Studio Output on 2026-12-28 IST confirms v0.5.1 isolated live session write passed at 03:23:10.816 (acquire/cancellation, save/renew/stale fencing with simulated expiry, release/uncached read, metadata preservation). Fresh Play-session read passed at 03:23:45.616, Coins=70, revision=5, metadata preserved. Both phases used the same fresh synthetic ID. The initial safety-guard refusal occurred before any backend operation; configuration was checked before the successful write. Reference [CI 52175574278](https://github.com/Atif9988/Drayce-development/actions/runs/52175574278), artifact 18001878900, commit `a9384d777d97b4b74b4b3977714a95b524d7fe0a`. Owner imported the package and test script into the existing isolated private sandbox; exact executed local source hashes, Studio version and access settings not independently verified. Owner elected to defer repeated live lifecycle and contention tests for this experimental patch; deterministic regressions and reported local Studio audit cover those changes, not live revalidation. Hosted-server, crash recovery and production readiness remain unverified.
+
+- Published as an experimental pre-release on 2026-12-28 IST: [main CI 52177398044](https://github.com/Atif9988/Drayce-development/actions/runs/52177398044) passed, tag commit `1ccf445310982200bdefdc37e7bd0e5ad26e7c6b` and all three release assets verified. Owner-reported model and demo SHA-256 hashes matched the published asset digests. No further production qualification is claimed.
 
 ## [0.5.0] - 2026-12-28 (experimental pre-release)
 
@@ -125,3 +129,4 @@ This file records meaningful changes by version. Publication status and release 
 [0.1.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.1.0
 
 [0.5.0]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.5.0
+[0.5.1]: https://github.com/Atif9988/Drayce-development/releases/tag/v0.5.1
